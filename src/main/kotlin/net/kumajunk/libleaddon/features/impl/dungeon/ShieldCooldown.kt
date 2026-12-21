@@ -12,7 +12,7 @@ import net.minecraft.network.protocol.game.ClientboundSoundPacket
 import net.minecraft.sounds.SoundEvents
 
 object ShieldCooldown : Module(
-    name = "Shield Cooldown(LA)",
+    name = "Shield Cooldown",
     description = "Displays the cooldown of the Wither Shield ability."
 ){
     private val color by ColorSetting("Color", Color(85, 255, 255), false, desc = "Color of the timer text on HUD.")

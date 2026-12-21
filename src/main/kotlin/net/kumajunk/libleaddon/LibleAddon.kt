@@ -1,5 +1,6 @@
 package net.kumajunk.libleaddon
 
+import com.odtheking.odin.OdinMod
 import com.odtheking.odin.OdinMod.mc
 import com.odtheking.odin.OdinMod.scope
 import com.odtheking.odin.clickgui.ClickGUI
@@ -25,6 +26,7 @@ import net.kumajunk.libleaddon.features.impl.render.RemoveGlow
 import net.kumajunk.libleaddon.features.impl.skyblock.AutoRefill
 import net.kumajunk.libleaddon.features.impl.skyblock.Soulflow
 import java.util.*
+import java.io.File
 
 object LibleAddon : ClientModInitializer {
 
@@ -87,6 +89,17 @@ object LibleAddon : ClientModInitializer {
         })
     }
 
+    /**
+     * Module names used to end with "(LA)". The config is keyed by name, so rename the old entries to keep saved settings.
+     */
+    private fun migrateModuleNames() {
+        val file = File(OdinMod.configFile, "addons/LibleAddon.json")
+        if (!file.isFile) return
+        val text = file.readText()
+        val migrated = modules.fold(text) { json, module -> json.replace("\"${module.name}(LA)\"", "\"${module.name}\"") }
+        if (migrated != text) file.writeText(migrated)
+    }
+
     override fun onInitializeClient() {
         // Register commands by adding to the array
         ClientCommandRegistrationCallback.EVENT.register { dispatcher, _ ->
@@ -96,6 +109,7 @@ object LibleAddon : ClientModInitializer {
         // Register objects to event bus by adding to the list
         listOf(this).forEach { EventBus.subscribe(it) }
 
+        migrateModuleNames()
         // Register modules with ModuleManager
         ModuleManager.registerModules(ModuleConfig("LibleAddon.json"), *modules.toTypedArray())
 

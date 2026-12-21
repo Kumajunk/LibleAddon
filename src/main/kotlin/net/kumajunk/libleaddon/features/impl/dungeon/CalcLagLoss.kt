@@ -10,7 +10,7 @@ import net.kumajunk.libleaddon.utils.addonMessage
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket
 
 object CalcLagLoss : Module(
-    name = "Calc Lag Loss(LA)",
+    name = "Calc Lag Loss",
     description = "Calculates lag loss in dungeons."
 ) {
     var startTime = 0L

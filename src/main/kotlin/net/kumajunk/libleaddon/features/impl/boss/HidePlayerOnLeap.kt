@@ -13,7 +13,7 @@ import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.player.Player
 
 object HidePlayerOnLeap : Module(
-    name = "Hide Player On Leap(LA)",
+    name = "Hide Player On Leap",
     description = "Hides other players when you use the leap ability on Floor 7."
 ) {
     private val hideTime by NumberSetting(

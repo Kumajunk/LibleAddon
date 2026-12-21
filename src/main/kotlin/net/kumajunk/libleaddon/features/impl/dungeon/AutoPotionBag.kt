@@ -8,7 +8,7 @@ import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
 import net.kumajunk.libleaddon.utils.addonMessage
 
 object AutoPotionBag : Module(
-    name = "Auto Open Potion Bag(LA)",
+    name = "Auto Open Potion Bag",
     description = "Automatically open the potion bag when entering a dungeon."
 ) {
     private var bagOpened = false

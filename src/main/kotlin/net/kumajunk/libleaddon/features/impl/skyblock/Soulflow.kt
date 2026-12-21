@@ -16,7 +16,7 @@ import net.kumajunk.libleaddon.utils.ProfileExtras
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket
 
 object Soulflow : Module(
-    name = "Soulflow(LA)",
+    name = "Soulflow",
     description = "Display Soulflow counts"
 ) {
     private val hud by HUD("Soulflow", desc = "Display Soulflow counts.", toggleable = false, example = { textDim("§3⸎ 160", 0, 0, Colors.WHITE) }) {

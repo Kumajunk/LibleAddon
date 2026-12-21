@@ -32,7 +32,7 @@ import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket
  * code from odinFabric (https://github.com/odtheking/OdinFabric)
  */
 object DragPrio : Module(
-    name = "DragPrio(LA)",
+    name = "DragPrio",
     description = "Displays the priority of dragons in Master Mode Floor 7."
 ){
     private val hud by HUD("Dragon Timer HUD", "Displays the dragon timer in the HUD.", example = { textDim("§54.5", 0, 0, Colors.WHITE) }) {

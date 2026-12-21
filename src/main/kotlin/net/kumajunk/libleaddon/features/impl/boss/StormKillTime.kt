@@ -13,7 +13,7 @@ import com.odtheking.odin.utils.toFixed
 import net.kumajunk.libleaddon.utils.addonMessage
 
 object StormKillTime : Module(
-    name = "Storm Kill Time(LA)",
+    name = "Storm Kill Time",
     description = "test"
 ) {
     private enum class Format { TYPE1, TYPE2 }

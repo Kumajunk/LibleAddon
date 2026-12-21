@@ -17,7 +17,7 @@ import com.odtheking.odin.utils.render.textDim
  * Floor7 P1フェーズ中にEnergy Crystalを所持している場合、配置を促す通知をHUDに表示するモジュール
  */
 object CrystalNotifier : Module(
-    name = "Crystal Notifier(LA)",
+    name = "Crystal Notifier",
     description = "Displays a notification when you are holding an Energy Crystal during P1."
 ) {
     // 設定項目

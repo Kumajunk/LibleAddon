@@ -8,7 +8,7 @@ import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
 import net.kumajunk.libleaddon.utils.addonMessage
 
 object LeapAnnounce : Module(
-    name = "Leap Announce(LA)",
+    name = "Leap Announce",
     description = "Announces when you use Leap ability in dungeons."
 ) {
     private val leapedRegex = Regex("You have teleported to (\\w{1,16})!")

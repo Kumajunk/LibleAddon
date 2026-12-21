@@ -6,7 +6,7 @@ import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
 
 object HideArmor : Module(
-    name = "Hide Armor(LA)",
+    name = "Hide Armor",
     description = "Prevents rendering of armor pieces for players."
 ) {
     private val enableHide by BooleanSetting(

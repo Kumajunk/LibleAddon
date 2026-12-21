@@ -16,7 +16,7 @@ import net.kumajunk.libleaddon.utils.ScoreboardUtils.getDungeonPlayerClasses
 import net.kumajunk.libleaddon.utils.addonMessage
 
 object ClassDupeNotifier : Module(
-    name = "Class Dupe Notifier(LA)",
+    name = "Class Dupe Notifier",
     description = "Notifies you when a class duplication is detected in dungeons."
 ) {
     private val allowMageDupe = +BooleanSetting(

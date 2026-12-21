@@ -19,7 +19,7 @@ import net.minecraft.network.protocol.game.ClientboundSystemChatPacket
  * 発動を検知してチャットに通知し、残りクールダウン時間をHUDに表示する
  */
 object MaskTimer : Module(
-    name = "Mask Timer(LA)",
+    name = "Mask Timer",
     description = "Tracks mask and phoenix cooldown timers in dungeons."
 ) {
     // ====== 設定値 ======

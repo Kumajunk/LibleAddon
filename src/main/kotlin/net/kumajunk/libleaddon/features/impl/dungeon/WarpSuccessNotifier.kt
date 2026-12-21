@@ -19,7 +19,7 @@ import net.kumajunk.libleaddon.utils.ScoreboardUtils.getDungeonPlayerClasses
 import net.kumajunk.libleaddon.utils.addonMessage
 
 object WarpSuccessNotifier : Module(
-    name = "Warp Success Notifier(LA)",
+    name = "Warp Success Notifier",
     description = "Notify when someone has not warped into the dungeon"
 ){
 

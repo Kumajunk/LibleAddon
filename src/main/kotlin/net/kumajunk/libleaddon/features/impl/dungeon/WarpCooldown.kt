@@ -18,7 +18,7 @@ import net.minecraft.network.protocol.game.ClientboundSystemChatPacket
  * 残り時間をHUDに表示する
  */
 object WarpCooldown : Module(
-    name = "Warp Cooldown(LA)",
+    name = "Warp Cooldown",
     description = "Displays the warp cooldown timer after entering a dungeon."
 ) {
     // ====== 設定値 ======

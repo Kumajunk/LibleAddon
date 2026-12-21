@@ -22,7 +22,7 @@ import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.entity.player.Player
 
 object StarMobHighlight : Module(
-    name = "StarMob Highlight(LA)",
+    name = "StarMob Highlight",
     description = "Highlights starred mobs in dungeons."
 ) {
     // 検知済みのアーマースタンドを記録（重複検知防止）

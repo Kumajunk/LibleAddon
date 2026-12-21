@@ -11,7 +11,7 @@ import net.kumajunk.libleaddon.LibleAddon
  */
 @AlwaysActive
 object LibleGUI : Module(
-    name = "LibleAddon GUI(LA)",
+    name = "LibleAddon GUI",
     description = "Opens the LibleAddon Click GUI when the keybind is pressed."
 ) {
     val panelSetting by MapSetting("Panel Data", mutableMapOf<String, PanelData>())

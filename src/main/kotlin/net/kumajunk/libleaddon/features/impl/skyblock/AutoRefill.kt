@@ -17,7 +17,7 @@ import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
 import net.kumajunk.libleaddon.utils.addonMessage
 
 object AutoRefill : Module(
-    name = "Auto Refill(LA)",
+    name = "Auto Refill",
     description = "Automatically refill consumable items",
 ) {
     private var isZeroRefill = +BooleanSetting(

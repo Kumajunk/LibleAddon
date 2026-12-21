@@ -23,7 +23,7 @@ import net.minecraft.network.chat.HoverEvent
 import net.minecraft.network.chat.Style
 
 object TrueSplit : Module(
-    name = "True Splits(LA)",
+    name = "True Splits",
     description = "Advanced split timers for all dungeon floors."
 ) {
     private val pb = PersonalBest(this, "SplitsPB")

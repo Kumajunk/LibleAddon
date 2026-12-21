@@ -10,7 +10,7 @@ import kotlinx.coroutines.launch
 import net.kumajunk.libleaddon.commands.fetchCataStats
 
 object StatsViewer : Module(
-    name = "Stats Viewer(LA)",
+    name = "Stats Viewer",
     description = "Show dungeon stats in chat when people join with PartyFinder."
 ) {
     private val pfRegex = Regex("^Party Finder > (?:\\[.{1,7}])? ?(.{1,16}) joined the dungeon group! \\(.*\\)$")

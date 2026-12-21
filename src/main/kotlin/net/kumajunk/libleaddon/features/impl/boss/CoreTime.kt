@@ -13,7 +13,7 @@ import net.kumajunk.libleaddon.utils.addonMessage
  * Floor 7のCoreにプレイヤーが到達するまでの時間を計測・表示するモジュール
  */
 object CoreTime : Module(
-    name = "Core Time(LA)",
+    name = "Core Time",
     description = "Displays the time taken to reach the core in Floor 7."
 ) {
     // 設定項目

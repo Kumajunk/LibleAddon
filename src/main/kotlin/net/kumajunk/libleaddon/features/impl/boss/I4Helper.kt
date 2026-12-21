@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.phys.AABB
 
 object I4Helper : Module(
-    name = "I4 Helper(LA)",
+    name = "I4 Helper",
     description = "Highlights blocks for the 4th device (I4) in Floor 7."
 ) {
     private val redColor by ColorSetting("Incomplete Color", Colors.MINECRAFT_RED.withAlpha(0.5f), true, desc = "Highlight color for incomplete (terracotta) blocks.")

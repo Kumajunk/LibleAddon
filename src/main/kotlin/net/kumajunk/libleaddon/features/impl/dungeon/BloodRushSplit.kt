@@ -17,7 +17,7 @@ import java.util.ArrayDeque
  * Blood Rush中のスプリットタイムを計測・表示するモジュール
  */
 object BloodRushSplit : Module(
-    name = "Blood Rush Split(LA)",
+    name = "Blood Rush Split",
     description = "Tracks and displays split times during Blood Rush."
 ) {
     private val showTotalTime by BooleanSetting(

@@ -15,7 +15,7 @@ import com.odtheking.odin.utils.render.textDim
  * Crushが発生してから1秒（20tick）後に着地するため、カウントダウンを表示
  */
 object CrushTimer : Module(
-    name = "Crush Timer(LA)",
+    name = "Crush Timer",
     description = "Displays a countdown timer for Storm's Crush attack in Floor 7."
 ) {
     // 設定項目

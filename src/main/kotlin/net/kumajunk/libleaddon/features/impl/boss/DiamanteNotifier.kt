@@ -20,7 +20,7 @@ import java.util.Locale.getDefault
  * Floor7のDiamante Giant検出および通知を行うモジュール
  */
 object DiamanteNotifier : Module(
-    name = "Diamante Giant Notifier(LA)",
+    name = "Diamante Giant Notifier",
     description = "Highlights and notifies when a Diamante Giant is detected."
 ) {
     // 設定項目

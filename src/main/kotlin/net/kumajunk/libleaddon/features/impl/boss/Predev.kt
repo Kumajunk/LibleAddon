@@ -15,7 +15,7 @@ import net.kumajunk.libleaddon.utils.addonMessage
  * Floor7のPredev (Healer) タイマー
  */
 object Predev : Module(
-    name = "Predev Timer(LA)",
+    name = "Predev Timer",
     description = "Timer for Predev (Healer) in Floor 7."
 ) {
     private var isPredev = false

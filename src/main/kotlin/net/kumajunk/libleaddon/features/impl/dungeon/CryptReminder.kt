@@ -23,7 +23,7 @@ import net.kumajunk.libleaddon.utils.addonMessage
  * ダンジョンでクリプト（暗号室）を5つ集めるようリマインダーを表示
  */
 object CryptReminder : Module(
-    name = "Crypt Reminder(LA)",
+    name = "Crypt Reminder",
     description = "Reminds you to collect crypts in dungeons."
 ) {
     // 設定項目

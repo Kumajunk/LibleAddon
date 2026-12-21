@@ -12,7 +12,7 @@ import net.kumajunk.libleaddon.utils.addonMessage
 import java.util.regex.Pattern
 
 object I4Timer : Module(
-    name = "I4 Timer(LA)",
+    name = "I4 Timer",
     description = "Measures the time for I4 completion."
 ) {
     private val i4TimerParty by BooleanSetting("Announce to Party", false, "Announce I4 time to party chat.")

@@ -16,7 +16,7 @@ import net.kumajunk.libleaddon.features.impl.boss.PositionNotifier.CheckBox.isIn
  * Floor7の各フェーズで特定の位置に到達した際にパーティーチャットでアナウンスするモジュール
  */
 object  PositionNotifier : Module(
-    name = "Position Notifier(LA)",
+    name = "Position Notifier",
     description = "Announces when you reach specific positions in Floor 7."
 ) {
     /**

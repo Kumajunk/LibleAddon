@@ -15,7 +15,7 @@ import com.odtheking.odin.utils.render.textDim
  * Stormのセリフ検出から96tick（4.8秒）をカウントダウン
  */
 object PurplePad : Module(
-    name = "Purple Pad Timer(LA)",
+    name = "Purple Pad Timer",
     description = "Displays a countdown timer for Purple Pad in Floor 7 Phase 2."
 ) {
     // 設定項目

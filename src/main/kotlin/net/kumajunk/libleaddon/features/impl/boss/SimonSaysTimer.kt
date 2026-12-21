@@ -16,7 +16,7 @@ import net.kumajunk.libleaddon.utils.addonMessage
  * Floor7のSimon Says完了時間を計測・表示するモジュール
  */
 object SimonSaysTimer : Module(
-    name = "Simon Says Timer(LA)",
+    name = "Simon Says Timer",
     description = "Displays the time taken to complete Simon Says in Floor 7."
 ) {
     // クラスリスト (0: Healer, 1: Berserk, 2: Archer, 3: Mage, 4: Tank)

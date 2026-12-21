@@ -22,7 +22,7 @@ import net.kumajunk.libleaddon.LibleAddon.playerName
 import net.minecraft.client.gui.GuiGraphicsExtractor
 
 object PreEnterNotifier : Module(
-    name = "Pre Enter Notifier(LA)",
+    name = "Pre Enter Notifier",
     description = "Notifies you when a player is at a device or melody terminal in Floor 7.",
 ) {
     // --- Phase 2 Detection Settings ---

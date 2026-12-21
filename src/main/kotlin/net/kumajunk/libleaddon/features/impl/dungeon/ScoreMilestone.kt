@@ -10,7 +10,7 @@ import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
 import net.kumajunk.libleaddon.utils.addonMessage
 
 object ScoreMilestone : Module(
-    name = "Score Milestone(LA)",
+    name = "Score Milestone",
     description = "Announces when you reach 270 & 300 score in dungeons."
 ) {
     private val announceInParty by BooleanSetting(
