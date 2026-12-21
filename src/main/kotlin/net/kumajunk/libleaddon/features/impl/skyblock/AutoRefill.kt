@@ -68,6 +68,8 @@ object AutoRefill : Module(
 
     private fun cooldown(count: Int, lastCount: Int) = if (count == lastCount) EMPTY_SACK_COOLDOWN else REFILL_COOLDOWN
 
+    private fun countOf(id: String) = mc.player?.inventory?.find { it.itemId == id }?.count ?: 0
+
     init {
         on<TickEvent.End> {
             tick++
@@ -80,16 +82,16 @@ object AutoRefill : Module(
 
             if (isDead) return@on
 
+            val pearlCount = countOf("ENDER_PEARL")
+            val superboomCount = countOf("SUPERBOOM_TNT")
+            // 補充の成功を見逃さないよう、コマンド間隔の待ち時間中も所持数の増加を確認する
+            if (pearlCount > pearlLastCount) pearlLastCount = -1
+            if (superboomCount > superboomLastCount) superboomLastCount = -1
+
             val now = System.currentTimeMillis()
             if (now - maxOf(pearlLastRefillTime, superboomLastRefillTime) < COMMAND_INTERVAL) return@on
 
             if (isPearlRefill.value) {
-                val pearlCount = mc.player?.inventory?.find {
-                    it.itemId == "ENDER_PEARL"
-                }?.count ?: 0
-
-                if (pearlCount >= pearlThreshold.value) pearlLastCount = -1
-
                 if (pearlCount != 0 || isZeroRefill.value) {
                     if (
                         pearlCount < pearlThreshold.value &&
@@ -106,12 +108,6 @@ object AutoRefill : Module(
             }
 
             if (isSuperboomRefill.value) {
-                val superboomCount = mc.player?.inventory?.find {
-                    it.itemId == "SUPERBOOM_TNT"
-                }?.count ?: 0
-
-                if (superboomCount >= superboomThreshold.value) superboomLastCount = -1
-
                 if (superboomCount != 0 || isZeroRefill.value) {
                     if (
                         superboomCount < superboomThreshold.value &&
