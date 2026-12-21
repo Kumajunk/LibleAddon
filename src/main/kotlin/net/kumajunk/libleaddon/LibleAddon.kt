@@ -27,6 +27,8 @@ import net.kumajunk.libleaddon.features.impl.skyblock.AutoRefill
 import net.kumajunk.libleaddon.features.impl.skyblock.Soulflow
 import java.util.*
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 
 object LibleAddon : ClientModInitializer {
 
@@ -93,11 +95,19 @@ object LibleAddon : ClientModInitializer {
      * Module names used to end with "(LA)". The config is keyed by name, so rename the old entries to keep saved settings.
      */
     private fun migrateModuleNames() {
-        val file = File(OdinMod.configFile, "addons/LibleAddon.json")
-        if (!file.isFile) return
-        val text = file.readText()
-        val migrated = modules.fold(text) { json, module -> json.replace("\"${module.name}(LA)\"", "\"${module.name}\"") }
-        if (migrated != text) file.writeText(migrated)
+        try {
+            val file = File(OdinMod.configFile, "addons/LibleAddon.json")
+            if (!file.isFile) return
+            val text = file.readText()
+            val migrated = modules.fold(text) { json, module -> json.replace("\"${module.name}(LA)\"", "\"${module.name}\"") }
+            if (migrated == text) return
+            // Replace the file in one step so an interrupted write cannot truncate the config
+            val temp = File(file.parentFile, "${file.name}.migrate.tmp")
+            temp.writeText(migrated)
+            Files.move(temp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        } catch (e: Exception) {
+            println("[LA] Failed to migrate module names: ${e.message}")
+        }
     }
 
     override fun onInitializeClient() {
