@@ -1,5 +1,6 @@
 package net.kumajunk.libleaddon.features.impl.dungeon
 
+import com.odtheking.odin.clickgui.settings.AlwaysActive
 import com.odtheking.odin.clickgui.settings.impl.StringSetting
 import com.odtheking.odin.events.TickEvent
 import com.odtheking.odin.events.LevelEvent
@@ -17,6 +18,7 @@ import net.minecraft.network.protocol.game.ClientboundSystemChatPacket
  * プレイヤーがダンジョンにワープした際にクールダウンタイマーを開始し、
  * 残り時間をHUDに表示する
  */
+@AlwaysActive
 object WarpCooldown : Module(
     name = "Warp Cooldown",
     description = "Displays the warp cooldown timer after entering a dungeon."

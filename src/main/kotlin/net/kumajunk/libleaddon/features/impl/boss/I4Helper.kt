@@ -1,5 +1,6 @@
 package net.kumajunk.libleaddon.features.impl.boss
 
+import com.odtheking.odin.clickgui.settings.AlwaysActive
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.ColorSetting
 import com.odtheking.odin.events.BlockUpdateEvent
@@ -23,6 +24,7 @@ import net.minecraft.world.item.DyeColor
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.phys.AABB
 
+@AlwaysActive
 object I4Helper : Module(
     name = "I4 Helper",
     description = "Highlights blocks for the 4th device (I4) in Floor 7."
@@ -59,7 +61,7 @@ object I4Helper : Module(
         }
 
         on<RenderExtractEvent> {
-            if (!isInPosition || DungeonUtils.getF7Phase() != M7Phases.P3) return@on
+            if (!enabled || !isInPosition || DungeonUtils.getF7Phase() != M7Phases.P3) return@on
 
             devicePositions.forEachIndexed { index, pos ->
                 val state = highlighted[index]
@@ -71,7 +73,7 @@ object I4Helper : Module(
         }
 
         onReceive<ClientboundSetSubtitleTextPacket> {
-            if (!hideTitles || !isInPosition || DungeonUtils.getF7Phase() != M7Phases.P3) return@onReceive
+            if (!enabled || !hideTitles || !isInPosition || DungeonUtils.getF7Phase() != M7Phases.P3) return@onReceive
 
             val titleText = text.string.noControlCodes
 
@@ -103,7 +105,7 @@ object I4Helper : Module(
     private fun notifyDone() {
         if (notified) return
         notified = true
-        if (alertDone) {
+        if (enabled && alertDone) {
             addonMessage("§aDevice Done!")
             alert("§aDevice Done!")
         }

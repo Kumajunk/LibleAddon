@@ -1,5 +1,6 @@
 package net.kumajunk.libleaddon.features.impl.boss
 
+import com.odtheking.odin.clickgui.settings.AlwaysActive
 import com.odtheking.odin.events.LevelEvent
 import com.odtheking.odin.events.MessageEvent
 import com.odtheking.odin.events.core.on
@@ -11,6 +12,7 @@ import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
 import net.kumajunk.libleaddon.utils.addonMessage
 import java.util.regex.Pattern
 
+@AlwaysActive
 object I4Timer : Module(
     name = "I4 Timer",
     description = "Measures the time for I4 completion."
@@ -48,9 +50,9 @@ object I4Timer : Module(
                 val duration = (System.currentTimeMillis() - i4Start) / 1000.0
                 val formattedTime = String.format("%.2f", duration)
 
-                addonMessage("I4 took §b${formattedTime}s")
+                if (enabled) addonMessage("I4 took §b${formattedTime}s")
 
-                if (i4TimerParty) {
+                if (enabled && i4TimerParty) {
                     sendCommand("pc I4 took ${formattedTime}s")
                 }
 

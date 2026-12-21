@@ -54,7 +54,7 @@ object HidePlayerOnLeap : Module(
             schedule((hideTime * 20).toInt()) {
                 if (leap != leapCount) return@schedule // 後のリープが延長中
                 hidePlayers = false
-                addonMessage("Showing Players")
+                if (enabled) addonMessage("Showing Players")
             }
         }
     }

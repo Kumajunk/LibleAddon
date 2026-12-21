@@ -1,5 +1,6 @@
 package net.kumajunk.libleaddon.features.impl.dungeon
 
+import com.odtheking.odin.clickgui.settings.AlwaysActive
 import com.odtheking.odin.OdinMod.scope
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.NumberSetting
@@ -23,6 +24,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.HoverEvent
 import net.minecraft.network.chat.Style
 
+@AlwaysActive
 object TrueSplit : Module(
     name = "True Splits",
     description = "Advanced split timers for all dungeon floors."
@@ -263,7 +265,7 @@ object TrueSplit : Module(
             return
         }
         if (regex.matches(msg)) {
-            if (isF7OrM7) {
+            if (enabled && isF7OrM7) {
                 scope.launch {
                     delay(500)
                     printBreakdown()
@@ -330,7 +332,7 @@ object TrueSplit : Module(
         val tickDiff = currentTick - startTick
 
         // Check PB only for Floor 7
-        if (floorNum == 7) {
+        if (enabled && floorNum == 7) {
             if (stageName != "Dragons" || (DungeonListener.floor?.isMM == true)) {
                 pb.time(stageName, timeDiff / 1000f, "s", "§b$stageName §6> §a", true)
             }
@@ -355,7 +357,7 @@ object TrueSplit : Module(
         val entryTime = now - dungeonStartTime
         val entryTick = tickCounter
 
-        pb.time("Boss Entry", entryTime / 1000f, "s", "§bBoss Entry §6> §a", true)
+        if (enabled) pb.time("Boss Entry", entryTime / 1000f, "s", "§bBoss Entry §6> §a", true)
         currentRun.add(SplitEntry("Boss Entry", entryTime, entryTick))
     }
 

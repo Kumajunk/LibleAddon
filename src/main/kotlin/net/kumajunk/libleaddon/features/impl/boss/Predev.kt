@@ -1,5 +1,6 @@
 package net.kumajunk.libleaddon.features.impl.boss
 
+import com.odtheking.odin.clickgui.settings.AlwaysActive
 import com.odtheking.odin.events.MessageEvent
 import com.odtheking.odin.events.TickEvent
 import com.odtheking.odin.events.LevelEvent
@@ -14,6 +15,7 @@ import net.kumajunk.libleaddon.utils.addonMessage
 /**
  * Floor7のPredev (Healer) タイマー
  */
+@AlwaysActive
 object Predev : Module(
     name = "Predev Timer",
     description = "Timer for Predev (Healer) in Floor 7."
@@ -55,6 +57,8 @@ object Predev : Module(
             // End Timer
             val match = leapRegex.find(msg)
             if (match != null && isPredev) {
+                isPredev = false
+                if (!enabled) return@on
                 val predevTimeEnd = System.currentTimeMillis()
                 
                 if (predevSuccess) {
@@ -72,7 +76,6 @@ object Predev : Module(
                     addonMessage("§b §rPredev failed!")
                     addonMessage("§b §rLever: $leverSuccess, Arrow: $arrowSuccess, LeapTime: ${String.format("%.2f", leapTime)}s")
                 }
-                isPredev = false
             }
         }
 

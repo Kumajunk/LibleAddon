@@ -31,6 +31,8 @@ object StarMobHighlight : Module(
     private val checkedNames = HashMap<Int, Component>()
     private var highlights: List<Pair<Entity, Color>> = emptyList()
 
+    private val miniBosses = setOf("Shadow Assassin", "Lost Adventurer", "Diamond Guy", "King Midas")
+
     // スター付きモブのエンティティID一覧
     private val starMobs = HashSet<Int>()
 
@@ -120,22 +122,11 @@ object StarMobHighlight : Module(
 
     init {
         // ワールドロード時にデータをクリア
-        on<LevelEvent.Load> {
-            checkedArmorStands.clear()
-            checkedNames.clear()
-            starMobs.clear()
-            highlights = emptyList()
-        }
+        on<LevelEvent.Load> { reset() }
 
         // ミニボスは出現時に名前で判定する
         on<EntityEvent.Add> {
-            if (!DungeonUtils.inClear || entity !is Player) return@on
-            if (entity.name.string in listOf(
-                    "Shadow Assassin",
-                    "Lost Adventurer",
-                    "Diamond Guy",
-                    "King Midas"
-                )) starMobs.add(entity.id)
+            if (DungeonUtils.inClear) addMiniBoss(entity)
         }
 
         on<EntityEvent.Remove> {
@@ -176,6 +167,24 @@ object StarMobHighlight : Module(
                 entity to color
             }
         }
+    }
+
+    // オフの間は検知が止まるため、古い記録を消して、既にいるミニボスを拾い直す（スター付きは次のtickで拾われる）
+    override fun onEnable() {
+        reset()
+        if (DungeonUtils.inClear) mc.level?.entitiesForRendering()?.forEach { addMiniBoss(it) }
+        super.onEnable()
+    }
+
+    private fun reset() {
+        checkedArmorStands.clear()
+        checkedNames.clear()
+        starMobs.clear()
+        highlights = emptyList()
+    }
+
+    private fun addMiniBoss(entity: Entity) {
+        if (entity is Player && entity.name.string in miniBosses) starMobs.add(entity.id)
     }
 
     /**

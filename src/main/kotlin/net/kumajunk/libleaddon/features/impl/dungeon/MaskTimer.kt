@@ -1,5 +1,6 @@
 package net.kumajunk.libleaddon.features.impl.dungeon
 
+import com.odtheking.odin.clickgui.settings.AlwaysActive
 import com.odtheking.odin.clickgui.settings.impl.ColorSetting
 import com.odtheking.odin.clickgui.settings.impl.NumberSetting
 import com.odtheking.odin.events.TickEvent
@@ -18,6 +19,7 @@ import net.minecraft.network.protocol.game.ClientboundSystemChatPacket
  * マスク(Bonzo, Spirit, Phoenix)のクールダウンタイマーを管理するモジュール
  * 発動を検知してチャットに通知し、残りクールダウン時間をHUDに表示する
  */
+@AlwaysActive
 object MaskTimer : Module(
     name = "Mask Timer",
     description = "Tracks mask and phoenix cooldown timers in dungeons."
@@ -131,7 +133,7 @@ object MaskTimer : Module(
             for (key in expiredKeys) {
                 activeTimers.remove(key)
                 masks[key]?.let { mask ->
-                    addonMessage("${mask.name}§a is ready!")
+                    if (enabled) addonMessage("${mask.name}§a is ready!")
                 }
             }
         }
@@ -156,6 +158,7 @@ object MaskTimer : Module(
         activeTimers[key] = duration
 
         // チャット通知
+        if (!enabled) return
         val durationSeconds = duration / 20.0
         addonMessage("${mask.procText} §7(§b${String.format("%.1f", durationSeconds)}s cooldown§7)")
     }

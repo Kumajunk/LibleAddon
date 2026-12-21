@@ -1,5 +1,6 @@
 package net.kumajunk.libleaddon.features.impl.boss
 
+import com.odtheking.odin.clickgui.settings.AlwaysActive
 import com.odtheking.odin.clickgui.settings.impl.ColorSetting
 import com.odtheking.odin.events.MessageEvent
 import com.odtheking.odin.events.LevelEvent
@@ -14,6 +15,7 @@ import com.odtheking.odin.utils.render.textDim
  * Floor7 P2フェーズ中にPurple Pad（紫パッド）のタイマーを表示するモジュール
  * Stormのセリフ検出から96tick（4.8秒）をカウントダウン
  */
+@AlwaysActive
 object PurplePad : Module(
     name = "Purple Pad Timer",
     description = "Displays a countdown timer for Purple Pad in Floor 7 Phase 2."

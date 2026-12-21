@@ -1,5 +1,6 @@
 package net.kumajunk.libleaddon.features.impl.boss
 
+import com.odtheking.odin.clickgui.settings.AlwaysActive
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.ColorSetting
 import com.odtheking.odin.clickgui.settings.impl.DropdownSetting
@@ -21,6 +22,7 @@ import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
 import net.kumajunk.libleaddon.LibleAddon.playerName
 import net.minecraft.client.gui.GuiGraphicsExtractor
 
+@AlwaysActive
 object PreEnterNotifier : Module(
     name = "Pre Enter Notifier",
     description = "Notifies you when a player is at a device or melody terminal in Floor 7.",
@@ -85,6 +87,7 @@ object PreEnterNotifier : Module(
 
         // Player Chat Detection
         on<MessageEvent.Chat> {
+            if (!enabled) return@on
             val msg = message.noControlCodes
             
             // Regex for Party chat: Party > [Rank] User: Message or Party > User: Message

@@ -1,5 +1,6 @@
 package net.kumajunk.libleaddon.features.impl.skyblock
 
+import com.odtheking.odin.clickgui.settings.AlwaysActive
 import com.odtheking.odin.OdinMod.scope
 import com.odtheking.odin.events.MessageEvent
 import com.odtheking.odin.events.TickEvent
@@ -15,6 +16,7 @@ import kotlinx.coroutines.launch
 import net.kumajunk.libleaddon.utils.ProfileExtras
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket
 
+@AlwaysActive
 object Soulflow : Module(
     name = "Soulflow",
     description = "Display Soulflow counts"

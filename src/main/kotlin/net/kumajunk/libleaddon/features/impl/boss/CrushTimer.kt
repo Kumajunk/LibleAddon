@@ -1,5 +1,6 @@
 package net.kumajunk.libleaddon.features.impl.boss
 
+import com.odtheking.odin.clickgui.settings.AlwaysActive
 import com.odtheking.odin.clickgui.settings.impl.ColorSetting
 import com.odtheking.odin.events.MessageEvent
 import com.odtheking.odin.events.LevelEvent
@@ -14,6 +15,7 @@ import com.odtheking.odin.utils.render.textDim
  * Floor7 P2フェーズ中にStormのCrush攻撃のタイマーを表示するモジュール
  * Crushが発生してから1秒（20tick）後に着地するため、カウントダウンを表示
  */
+@AlwaysActive
 object CrushTimer : Module(
     name = "Crush Timer",
     description = "Displays a countdown timer for Storm's Crush attack in Floor 7."

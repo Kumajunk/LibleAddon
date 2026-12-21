@@ -1,5 +1,6 @@
 package net.kumajunk.libleaddon.features.impl.boss
 
+import com.odtheking.odin.clickgui.settings.AlwaysActive
 import com.odtheking.odin.clickgui.settings.RenderableSetting.Companion.withDependency
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.DropdownSetting
@@ -31,6 +32,7 @@ import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket
 /*
  * code from odinFabric (https://github.com/odtheking/OdinFabric)
  */
+@AlwaysActive
 object DragPrio : Module(
     name = "DragPrio",
     description = "Displays the priority of dragons in Master Mode Floor 7."

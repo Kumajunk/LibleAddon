@@ -1,5 +1,6 @@
 package net.kumajunk.libleaddon.features.impl.dungeon
 
+import com.odtheking.odin.clickgui.settings.AlwaysActive
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.events.LevelEvent
 import com.odtheking.odin.events.core.on
@@ -16,6 +17,7 @@ import java.util.ArrayDeque
 /**
  * Blood Rush中のスプリットタイムを計測・表示するモジュール
  */
+@AlwaysActive
 object BloodRushSplit : Module(
     name = "Blood Rush Split",
     description = "Tracks and displays split times during Blood Rush."
@@ -59,12 +61,14 @@ object BloodRushSplit : Module(
         if (brStart > 0 && msg.contains("BLOOD DOOR") && msg.contains("opened")) {
             clearTimes.add(System.currentTimeMillis() - brStart)
 
-            // ルート計算
-            val route = getBloodRushRoute()
-                .filter { it !in omitRooms }
-            rooms.addAll(route)
+            if (enabled) {
+                // ルート計算
+                val route = getBloodRushRoute()
+                    .filter { it !in omitRooms }
+                rooms.addAll(route)
 
-            displaySplits()
+                displaySplits()
+            }
             reset()
         }
     }

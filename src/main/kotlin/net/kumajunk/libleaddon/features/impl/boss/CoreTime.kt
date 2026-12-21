@@ -1,5 +1,6 @@
 package net.kumajunk.libleaddon.features.impl.boss
 
+import com.odtheking.odin.clickgui.settings.AlwaysActive
 import com.odtheking.odin.events.MessageEvent
 import com.odtheking.odin.events.TickEvent
 import com.odtheking.odin.events.LevelEvent
@@ -12,6 +13,7 @@ import net.kumajunk.libleaddon.utils.addonMessage
 /**
  * Floor 7のCoreにプレイヤーが到達するまでの時間を計測・表示するモジュール
  */
+@AlwaysActive
 object CoreTime : Module(
     name = "Core Time",
     description = "Displays the time taken to reach the core in Floor 7."
@@ -48,7 +50,7 @@ object CoreTime : Module(
 
             // Goldor撃破メッセージ検出
             if (goldorFinishPattern.matches(message)) {
-                announce()
+                if (enabled) announce()
                 isCoreOpened = false
             }
         }

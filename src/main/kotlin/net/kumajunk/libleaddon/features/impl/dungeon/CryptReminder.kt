@@ -1,5 +1,6 @@
 package net.kumajunk.libleaddon.features.impl.dungeon
 
+import com.odtheking.odin.clickgui.settings.AlwaysActive
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.ColorSetting
 import com.odtheking.odin.clickgui.settings.impl.DropdownSetting
@@ -22,6 +23,7 @@ import net.kumajunk.libleaddon.utils.addonMessage
 /**
  * ダンジョンでクリプト（暗号室）を5つ集めるようリマインダーを表示
  */
+@AlwaysActive
 object CryptReminder : Module(
     name = "Crypt Reminder",
     description = "Reminds you to collect crypts in dungeons."
@@ -115,6 +117,9 @@ object CryptReminder : Module(
             val timeSeconds = parseDungeonTime(DungeonUtils.dungeonTime)
             if (timeSeconds < reminderTime) return@on
 
+            isReminded = true
+            if (!enabled) return@on
+
             // 必要なクリプト数を計算
             val needCrypts = 5 - cryptsFound
 
@@ -130,8 +135,6 @@ object CryptReminder : Module(
 
             // チャットメッセージ
             addonMessage("§fWe need §b$needCrypts§f more crypts!")
-
-            isReminded = true
         }
 
         // ワールドロード時にリセット

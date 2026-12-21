@@ -5,6 +5,7 @@ import com.odtheking.odin.utils.modMessage
 import com.odtheking.odin.utils.skyblock.dungeon.Blessing
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonClass
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
+import net.kumajunk.libleaddon.features.impl.boss.DragPrio
 import net.kumajunk.libleaddon.features.impl.boss.DragPrio.SoloDebuff
 import net.kumajunk.libleaddon.features.impl.boss.DragPrio.dragonPriorityToggle
 import net.kumajunk.libleaddon.features.impl.boss.DragPrio.easyPower
@@ -27,7 +28,7 @@ object DragonPriority {
 
     private fun sortPriority(spawningDragons: MutableList<WitherDragonsEnum>): WitherDragonsEnum {
         val totalPower = Blessing.POWER.current * (if (paulBuff) 1.25 else 1.0) + (if (Blessing.TIME.current > 0) 2.5 else 0.0)
-        val playerClass = DungeonUtils.currentDungeonPlayer.clazz.apply { if (this == DungeonClass.EMPTY) modMessage("§cFailed to get dungeon class.") }
+        val playerClass = DungeonUtils.currentDungeonPlayer.clazz.apply { if (this == DungeonClass.EMPTY && DragPrio.enabled) modMessage("§cFailed to get dungeon class.") }
 
         val priorityList =
             if (totalPower >= normalPower || (spawningDragons.any { it == WitherDragonsEnum.Purple } && totalPower >= easyPower))

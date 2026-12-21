@@ -1,5 +1,6 @@
 package net.kumajunk.libleaddon.features.impl.boss
 
+import com.odtheking.odin.clickgui.settings.AlwaysActive
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.ColorSetting
 import com.odtheking.odin.events.MessageEvent
@@ -16,6 +17,7 @@ import com.odtheking.odin.utils.render.textDim
 /**
  * Floor7 P1フェーズ中にEnergy Crystalを所持している場合、配置を促す通知をHUDに表示するモジュール
  */
+@AlwaysActive
 object CrystalNotifier : Module(
     name = "Crystal Notifier",
     description = "Displays a notification when you are holding an Energy Crystal during P1."
@@ -66,7 +68,7 @@ object CrystalNotifier : Module(
             if (!isP1) return@on
             val item = mc.player?.inventory?.getItem(8) ?: return@on
             val holding = item.hoverName.string.noControlCodes.contains("Energy Crystal")
-            if (hasCrystal && !holding && notifyPlaced) alert("§aPlaced!", true)
+            if (hasCrystal && !holding && notifyPlaced && enabled) alert("§aPlaced!", true)
             hasCrystal = holding
         }
 

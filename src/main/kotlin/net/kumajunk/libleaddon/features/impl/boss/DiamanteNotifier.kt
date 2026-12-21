@@ -1,5 +1,6 @@
 package net.kumajunk.libleaddon.features.impl.boss
 
+import com.odtheking.odin.clickgui.settings.AlwaysActive
 import com.odtheking.odin.clickgui.settings.impl.ColorSetting
 import com.odtheking.odin.clickgui.settings.impl.NumberSetting
 import com.odtheking.odin.events.MessageEvent
@@ -19,6 +20,7 @@ import java.util.Locale.getDefault
 /**
  * Floor7のDiamante Giant検出および通知を行うモジュール
  */
+@AlwaysActive
 object DiamanteNotifier : Module(
     name = "Diamante Giant Notifier",
     description = "Highlights and notifies when a Diamante Giant is detected."

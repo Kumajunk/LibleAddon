@@ -1,5 +1,6 @@
 package net.kumajunk.libleaddon.features.impl.boss
 
+import com.odtheking.odin.clickgui.settings.AlwaysActive
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.NumberSetting
 import com.odtheking.odin.events.MessageEvent
@@ -15,6 +16,7 @@ import net.kumajunk.libleaddon.utils.addonMessage
 /**
  * Floor7のSimon Says完了時間を計測・表示するモジュール
  */
+@AlwaysActive
 object SimonSaysTimer : Module(
     name = "Simon Says Timer",
     description = "Displays the time taken to complete Simon Says in Floor 7."
@@ -77,6 +79,10 @@ object SimonSaysTimer : Module(
             val targetClass = classList[detectClassIndex]
             if (playerClass != targetClass) return@on
 
+            // タイマーをリセット
+            simonSaysStartTime = null
+            if (!enabled) return@on
+
             // 時間計算
             val elapsed = (System.currentTimeMillis() - startTime) / 1000.0
             val timeText = String.format("%.2f", elapsed)
@@ -88,9 +94,6 @@ object SimonSaysTimer : Module(
             if (announceToParty) {
                 sendCommand("pc Simon Says took ${timeText}s")
             }
-
-            // タイマーをリセット
-            simonSaysStartTime = null
         }
 
         // ワールドロード時にリセット

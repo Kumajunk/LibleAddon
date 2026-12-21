@@ -1,5 +1,6 @@
 package net.kumajunk.libleaddon.features.impl.dungeon
 
+import com.odtheking.odin.clickgui.settings.AlwaysActive
 import com.odtheking.odin.events.TickEvent
 import com.odtheking.odin.events.LevelEvent
 import com.odtheking.odin.events.core.on
@@ -9,6 +10,7 @@ import com.odtheking.odin.utils.noControlCodes
 import net.kumajunk.libleaddon.utils.addonMessage
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket
 
+@AlwaysActive
 object CalcLagLoss : Module(
     name = "Calc Lag Loss",
     description = "Calculates lag loss in dungeons."
@@ -35,6 +37,7 @@ object CalcLagLoss : Module(
             val isMatched = startTime != 0L && regex.matches(msg)
             if (isMatched) {
                 finishTime = System.currentTimeMillis()
+                if (!enabled) return@onReceive
                 val totalTime = finishTime - startTime
                 val lagLoss = totalTime - notLagTime
                 val lagLossSeconds = lagLoss.toDouble() / 1000.0

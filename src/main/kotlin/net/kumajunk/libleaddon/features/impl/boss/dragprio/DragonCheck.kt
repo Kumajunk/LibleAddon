@@ -5,6 +5,7 @@ import com.odtheking.odin.features.impl.boss.WitherDragons
 import com.odtheking.odin.utils.handlers.ServerTick
 import com.odtheking.odin.utils.modMessage
 import com.odtheking.odin.utils.renderPos
+import net.kumajunk.libleaddon.features.impl.boss.DragPrio
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket
 import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket
@@ -49,7 +50,7 @@ object DragonCheck {
             val entity = OdinMod.mc.level?.getEntity(dragon.entityUUID ?: return@forEach) as? EnderDragon ?: return@forEach
             if (dragon.isSprayed || dragon.state != WitherDragonState.ALIVE || sprayedEntity.distanceTo(entity) > 8) return@forEach
 
-            if (WitherDragons.sendSpray) {
+            if (WitherDragons.sendSpray && DragPrio.enabled) {
                 modMessage(
                     "§${dragon.colorCode}${dragon.name} §fdragon was sprayed in §c${
                         (ServerTick.now - dragon.spawnedTime).let {

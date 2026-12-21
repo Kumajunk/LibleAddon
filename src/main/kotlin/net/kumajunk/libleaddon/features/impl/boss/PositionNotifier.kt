@@ -1,5 +1,6 @@
 package net.kumajunk.libleaddon.features.impl.boss
 
+import com.odtheking.odin.clickgui.settings.AlwaysActive
 import com.odtheking.odin.events.MessageEvent
 import com.odtheking.odin.events.TickEvent
 import com.odtheking.odin.events.LevelEvent
@@ -15,6 +16,7 @@ import net.kumajunk.libleaddon.features.impl.boss.PositionNotifier.CheckBox.isIn
 /**
  * Floor7の各フェーズで特定の位置に到達した際にパーティーチャットでアナウンスするモジュール
  */
+@AlwaysActive
 object  PositionNotifier : Module(
     name = "Position Notifier",
     description = "Announces when you reach specific positions in Floor 7."
@@ -229,7 +231,7 @@ object  PositionNotifier : Module(
                     position.checkCondition(currentPhase, playerClass, currentStage) &&
                     position.checkPosition(player.x, player.y, player.z, position.box)) {
                     notifiedPositions.add(position.id)
-                    sendCommand("pc ${position.messageText}")
+                    if (enabled) sendCommand("pc ${position.messageText}")
                 }
             }
         }

@@ -1,5 +1,6 @@
 package net.kumajunk.libleaddon.features.impl.dungeon
 
+import com.odtheking.odin.clickgui.settings.AlwaysActive
 import com.odtheking.odin.clickgui.settings.impl.ColorSetting
 import com.odtheking.odin.events.TickEvent
 import com.odtheking.odin.events.core.on
@@ -11,6 +12,7 @@ import com.odtheking.odin.utils.render.textDim
 import net.minecraft.network.protocol.game.ClientboundSoundPacket
 import net.minecraft.sounds.SoundEvents
 
+@AlwaysActive
 object ShieldCooldown : Module(
     name = "Shield Cooldown",
     description = "Displays the cooldown of the Wither Shield ability."

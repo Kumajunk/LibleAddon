@@ -1,5 +1,6 @@
 package net.kumajunk.libleaddon.features.impl.boss
 
+import com.odtheking.odin.clickgui.settings.AlwaysActive
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.SelectorSetting
 import com.odtheking.odin.events.MessageEvent
@@ -12,6 +13,7 @@ import com.odtheking.odin.utils.sendCommand
 import com.odtheking.odin.utils.toFixed
 import net.kumajunk.libleaddon.utils.addonMessage
 
+@AlwaysActive
 object StormKillTime : Module(
     name = "Storm Kill Time",
     description = "test"
@@ -41,52 +43,29 @@ object StormKillTime : Module(
         // Crushパターン検出でタイマー開始
         on<MessageEvent.Chat> {
             val msg = message.noControlCodes
+            if (crushPattern.matches(msg)) crushTime.add(System.currentTimeMillis())
+            if (msg.contains("[BOSS] Storm: Pathetic Maxor, just like expected.")) stormStartTime = System.currentTimeMillis()
+
+            val killed = msg.contains("I should have known that I stood no chance")
+            if (!killed && !msg.contains("Storm is enraged")) return@on
+
+            val now = System.currentTimeMillis()
+            val sinceCrush = crushTime.lastOrNull()?.let { now - it }
+            sinceCrush?.let { totalTimes.add(it) }
+            if (!enabled) return@on
+
+            val action = if (killed) "killed" else "enraged"
             if (displayFormat == Format.TYPE1) {
-                if (crushPattern.matches(msg)) {
-                    crushTime.add(System.currentTimeMillis())
-                }
-                if (msg.contains("Storm is enraged")) {
-                    val enragedTime = System.currentTimeMillis()
-                    val crushTime = crushTime.lastOrNull() ?: return@on
-                    val totalTime = enragedTime - crushTime
-                    totalTimes.add(totalTime)
-                    addonMessage("§fStorm enraged in §b${(totalTime / 1000.0).toFixed(3)}s§f!")
-                    if (announceInParty) {
-                        sendCommand("pc Storm enraged in ${(totalTime / 1000.0).toFixed(3)}s!")
-                    }
-                }
-                if (msg.contains("I should have known that I stood no chance")) {
-                    val killTime = System.currentTimeMillis()
-                    val crushTime = crushTime.lastOrNull() ?: return@on
-                    val totalTime = killTime - crushTime
-                    totalTimes.add(totalTime)
-                    addonMessage("§fStorm killed in §b${(totalTime / 1000.0).toFixed(3)}s§f! Took §b${(totalTimes.sum() / 1000.0).toFixed(3)}s §ftotal.")
-                    if (announceInParty) {
-                        sendCommand("pc Storm killed in ${(totalTime / 1000.0).toFixed(3)}s! Took ${(totalTimes.sum() / 1000.0).toFixed(3)}s total.")
-                    }
-                }
+                val time = ((sinceCrush ?: return@on) / 1000.0).toFixed(3)
+                val total = (totalTimes.sum() / 1000.0).toFixed(3)
+                addonMessage("§fStorm $action in §b${time}s§f!" + if (killed) " Took §b${total}s §ftotal." else "")
+                if (announceInParty) sendCommand("pc Storm $action in ${time}s!" + if (killed) " Took ${total}s total." else "")
             } else {
-                if (msg.contains("[BOSS] Storm: Pathetic Maxor, just like expected.")) {
-                    stormStartTime = System.currentTimeMillis()
-                }
-                if (msg.contains("Storm is enraged")) {
-                    val enragedTime = System.currentTimeMillis()
-                    val totalTime = enragedTime - stormStartTime
-                    addonMessage("§fStorm enraged in §b${(totalTime / 1000.0).toFixed(2)}s§f!")
-                    if (announceInParty) {
-                        sendCommand("pc Storm enraged in ${(totalTime / 1000.0).toFixed(2)}s!")
-                    }
-                    alert((totalTime / 1000.0).toFixed(2))
-                }
-                if (msg.contains("I should have known that I stood no chance")) {
-                    val killTime = System.currentTimeMillis()
-                    val totalTime = killTime - stormStartTime
-                    addonMessage("§fStorm killed in §b${(totalTime / 1000.0).toFixed(2)}s§f!")
-                    if (announceInParty) {
-                        sendCommand("pc Storm killed in ${(totalTime / 1000.0).toFixed(2)}s!")
-                    }
-                    alert((totalTime / 1000.0).toFixed(2))
-                }
+                if (stormStartTime == 0L) return@on // 開始時刻が不明
+                val time = ((now - stormStartTime) / 1000.0).toFixed(2)
+                addonMessage("§fStorm $action in §b${time}s§f!")
+                if (announceInParty) sendCommand("pc Storm $action in ${time}s!")
+                alert(time)
             }
         }
 
