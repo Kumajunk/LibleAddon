@@ -41,6 +41,8 @@ object I4Helper : Module(
     private val roomBoundingBox = AABB(62.8, 120.0, 34.8, 64.2, 140.0, 36.2)
     private val highlighted = IntArray(9) { 0 } // 0: none, 1: red, 2: green
     private var notified = false
+    private val titleRegex = Regex(".* (completed a device!|activated a terminal!|activated a lever!) \\(\\d/\\d\\)|The gate will open in 5 seconds!|The gate has been destroyed!")
+    private val doneRegex = Regex("(\\w{1,16}) (activated|completed) a (lever|device|terminal)! \\((\\d)/([78])\\)")
 
     init {
         on<BlockUpdateEvent> {
@@ -72,9 +74,8 @@ object I4Helper : Module(
             if (!hideTitles || !isInPosition || DungeonUtils.getF7Phase() != M7Phases.P3) return@onReceive
 
             val titleText = text.string.noControlCodes
-            val regex = Regex(".* (completed a device!|activated a terminal!|activated a lever!) \\(\\d/\\d\\)|The gate will open in 5 seconds!|The gate has been destroyed!")
 
-            if (regex.containsMatchIn(titleText)) {
+            if (titleRegex.containsMatchIn(titleText)) {
                 it.cancel()
             }
         }
@@ -82,8 +83,7 @@ object I4Helper : Module(
         on<MessageEvent.Chat> {
             if (!isInPosition || notified) return@on
 
-            val regex = Regex("(\\w{1,16}) (activated|completed) a (lever|device|terminal)! \\((\\d)/([78])\\)")
-            val match = regex.find(message) ?: return@on
+            val match = doneRegex.find(message) ?: return@on
             val playerName = match.groupValues[1]
 
             if (playerName == mc.player?.name?.string) {

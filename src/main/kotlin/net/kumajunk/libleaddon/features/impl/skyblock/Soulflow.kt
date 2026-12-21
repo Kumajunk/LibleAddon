@@ -27,6 +27,7 @@ object Soulflow : Module(
     var lastEtherWarp: Long = 0L
     var lastGyro: Long = 0L
     var lastOverflowMana = 0
+    private val totalRegex = Regex("have a total of ([0-9,]+)⸎")
     private val overflowManaRegex = Regex("([0-9,]+)ʬ")
     
     // Auto-update settings
@@ -37,8 +38,7 @@ object Soulflow : Module(
     init {
         on<MessageEvent.Chat> {
             val msg = message.noControlCodes
-            val regex = Regex("have a total of ([0-9,]+)⸎")
-            val match = regex.find(msg)
+            val match = totalRegex.find(msg)
 
             if (match != null) {
                 val soulflowValue = match.groupValues[1].replace(",", "")

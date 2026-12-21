@@ -13,6 +13,7 @@ import com.odtheking.odin.utils.Color.Companion.withAlpha
 import com.odtheking.odin.utils.render.drawFilledBox
 import com.odtheking.odin.utils.render.drawWireFrameBox
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
+import net.minecraft.network.chat.Component
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EntityTypes
 import net.minecraft.world.entity.EquipmentSlot
@@ -27,6 +28,8 @@ object StarMobHighlight : Module(
 ) {
     // 検知済みのアーマースタンドを記録（重複検知防止）
     private val checkedArmorStands = HashSet<Int>()
+    private val checkedNames = HashMap<Int, Component>()
+    private var highlights: List<Pair<Entity, Color>> = emptyList()
 
     // スター付きモブのエンティティID一覧
     private val starMobs = HashSet<Int>()
@@ -119,7 +122,9 @@ object StarMobHighlight : Module(
         // ワールドロード時にデータをクリア
         on<LevelEvent.Load> {
             checkedArmorStands.clear()
+            checkedNames.clear()
             starMobs.clear()
+            highlights = emptyList()
         }
 
         // ミニボスは出現時に名前で判定する
@@ -136,25 +141,19 @@ object StarMobHighlight : Module(
         on<EntityEvent.Remove> {
             starMobs.remove(entity.id)
             checkedArmorStands.remove(entity.id)
+            checkedNames.remove(entity.id)
         }
 
         // レンダリングイベントでESPを描画
         on<RenderExtractEvent> {
             if (!DungeonUtils.inClear) return@on
 
-            val world = mc.level ?: return@on
-
-            for (entity in world.entitiesForRendering()) {
-
-                val color = when {
-                    entity.id in starMobs -> getColor(entity) ?: starMobColor.value
-                    else -> getColor(entity)
-                } ?: continue
-
-                drawNormalHighlight(entity, color, filledOutline.value)
+            for ((entity, color) in highlights) {
+                if (!entity.isRemoved) drawNormalHighlight(entity, color, filledOutline.value)
             }
         }
 
+        // 色の判定は全エンティティを調べるため、毎フレームではなくtickごとに行う
         on<TickEvent.End> {
             if (!DungeonUtils.inClear) return@on
 
@@ -165,10 +164,16 @@ object StarMobHighlight : Module(
                 if (!entity.hasCustomName()) continue
                 if (entity.id in checkedArmorStands) continue
 
-                val name = entity.customName?.string ?: continue
-                if (!name.contains("§6✯") && !name.contains("✯")) continue
+                val name = entity.customName ?: continue
+                if (checkedNames.put(entity.id, name) === name) continue // 名前が変わっていない
+                if (!name.string.contains("✯")) continue
 
                 checkStarMob(entity)
+            }
+
+            highlights = world.entitiesForRendering().mapNotNull { entity ->
+                val color = getColor(entity) ?: if (entity.id in starMobs) starMobColor.value else return@mapNotNull null
+                entity to color
             }
         }
     }

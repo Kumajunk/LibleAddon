@@ -56,7 +56,7 @@ val profileViewerCommand: Commodore = Commodore("lapv") {
         val name = mc.user.name
         addonMessage("§aFetching dungeon stats for §6$name§a...")
         scope.launch {
-            fetchCataStats(RequestUtils.getProfile(name))
+            fetchCataStats(name)
         }
     }
 
@@ -65,20 +65,24 @@ val profileViewerCommand: Commodore = Commodore("lapv") {
         val name = mcid.string
         addonMessage("§aFetching dungeon stats for §6$name§a...")
         scope.launch {
-            fetchCataStats(RequestUtils.getProfile(name))
+            fetchCataStats(name)
         }
     }
 }
 
 /**
  * ダンジョン統計を取得して表示する
- * @param result プレイヤー情報の取得結果
+ * @param name プレイヤー名
  */
-suspend fun fetchCataStats(result: Result<HypixelData.PlayerInfo>, isPF: Boolean = false) {
-    result.fold(
-        onSuccess = { playerInfo ->
-            playerInfo.memberData?.let { displayCataStats(playerInfo.name, it, ProfileExtras.fetch(playerInfo.uuid).getOrNull(), isPF) }
-                ?: addonMessage("§c§6${playerInfo.name}§cのプロファイルが見つかりませんでした！")
+suspend fun fetchCataStats(name: String, isPF: Boolean = false) {
+    val player = RequestUtils.getUuid(name).getOrElse {
+        addonMessage("§c統計の取得に失敗しました: ${it.message}")
+        return
+    }
+    ProfileExtras.fetchStats(player.id).fold(
+        onSuccess = { stats ->
+            if (stats != null) displayCataStats(player.name, stats.member, stats.extras, isPF)
+            else addonMessage("§c§6${player.name}§cのプロファイルが見つかりませんでした！")
         },
         onFailure = { addonMessage("§c統計の取得に失敗しました: ${it.message}") }
     )

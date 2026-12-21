@@ -66,6 +66,8 @@ object CryptReminder : Module(
 
     // 状態管理
     private var isSearch = false
+    private val minuteRegex = Regex("(\\d+)m")
+    private val secondRegex = Regex("(\\d+)s")
     private var isReminded = false
     private var hideTitle = false
     private var drawHUD = false
@@ -107,10 +109,11 @@ object CryptReminder : Module(
                 return@on
             }
 
+            if (isReminded) return@on
+
             // 経過時間を取得（DungeonUtils.dungeonTimeは"MM:SS"形式の文字列）
             val timeSeconds = parseDungeonTime(DungeonUtils.dungeonTime)
             if (timeSeconds < reminderTime) return@on
-            if (isReminded) return@on
 
             // 必要なクリプト数を計算
             val needCrypts = 5 - cryptsFound
@@ -154,8 +157,8 @@ object CryptReminder : Module(
     private fun parseDungeonTime(timeString: String): Int {
         val clean = timeString.noControlCodes
 
-        val minMatch = Regex("(\\d+)m").find(clean)
-        val secMatch = Regex("(\\d+)s").find(clean)
+        val minMatch = minuteRegex.find(clean)
+        val secMatch = secondRegex.find(clean)
 
         val minutes = minMatch?.groupValues?.get(1)?.toIntOrNull() ?: 0
         val seconds = secMatch?.groupValues?.get(1)?.toIntOrNull() ?: 0

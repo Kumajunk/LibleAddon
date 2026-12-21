@@ -18,6 +18,7 @@ object Predev : Module(
     name = "Predev Timer",
     description = "Timer for Predev (Healer) in Floor 7."
 ) {
+    private val leapRegex = Regex("You have teleported to (\\w+)!")
     private var isPredev = false
     private var predevSuccess = false
     private var startTime = 0L
@@ -52,7 +53,7 @@ object Predev : Module(
             }
 
             // End Timer
-            val match = Regex("You have teleported to (\\w+)!").find(msg)
+            val match = leapRegex.find(msg)
             if (match != null && isPredev) {
                 val predevTimeEnd = System.currentTimeMillis()
                 

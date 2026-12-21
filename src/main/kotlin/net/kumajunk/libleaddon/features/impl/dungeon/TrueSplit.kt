@@ -11,10 +11,11 @@ import com.odtheking.odin.events.core.onReceive
 import com.odtheking.odin.features.Module
 import com.odtheking.odin.utils.PersonalBest
 import com.odtheking.odin.utils.noControlCodes
-import com.odtheking.odin.utils.render.textDim
+import com.odtheking.odin.utils.render.text
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonListener
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
 import com.odtheking.odin.utils.toFixed
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import net.minecraft.network.protocol.game.ClientboundSoundPacket
 import net.minecraft.client.gui.GuiGraphicsExtractor
@@ -34,16 +35,30 @@ object TrueSplit : Module(
     private val inDungeons: Boolean
         get() = DungeonUtils.inDungeons
 
-    private val mainHud by HUD("Main Splits", "Displays the main split timers.", example = { drawMainSplits(true) }) { drawMainSplits(false) }
+    private val mainHud by HUD("Main Splits", "Displays the main split timers.", example = { drawExample(mainLines(true)) }) { drawLines(mainLines(false)) }
 
-    private fun GuiGraphicsExtractor.drawMainSplits(example: Boolean): Pair<Int, Int> {
-        if (!example && !inDungeons) return 0 to 0
+    private fun GuiGraphicsExtractor.drawLines(lines: List<String>) {
+        var yOffset = 0
+        for (line in lines) {
+            if (line.isEmpty()) continue
+            text(line, 0, yOffset)
+            yOffset += mc.font.lineHeight
+        }
+    }
+
+    private fun GuiGraphicsExtractor.drawExample(lines: List<String>): Pair<Int, Int> {
+        drawLines(lines)
+        return lines.maxOf { mc.font.width(it) } to lines.count { it.isNotEmpty() } * mc.font.lineHeight
+    }
+
+    private fun mainLines(example: Boolean): List<String> {
+        if (!example && !inDungeons) return emptyList()
 
         val floorNum = DungeonListener.floor?.floorNumber ?: 7
         val floorToUse = if (example) 7 else floorNum
         val activeLabels = getStageLabelsForFloor(floorToUse)
 
-        val lines = if (example) {
+        return if (example) {
             listOf(
                 createHudText(0, "Blood Open", 1500L, 20L, 7),
                 createHudText(1, "Watcher", 5000L, 100L, 7),
@@ -57,11 +72,7 @@ object TrueSplit : Module(
             )
         } else {
             buildList {
-                val runSnapshot = currentRun.toList()
-
-                runSnapshot.forEachIndexed { index, split ->
-                    add(createHudText(index, split.name, split.time, split.tick, floorToUse))
-                }
+                addAll(finishedLines(floorToUse))
 
                 if (currentStage > 0 && currentStage <= activeLabels.size) {
                     val idx = currentStage - 1
@@ -78,30 +89,28 @@ object TrueSplit : Module(
                 }
             }
         }
-
-        if (lines.isEmpty()) return 0 to 0
-
-        var yOffset = 0
-        var maxWidth = 0
-
-        lines.forEach { line ->
-            if (line.isNotEmpty()) {
-                val dim = textDim(line, 0, yOffset)
-                maxWidth = maxOf(maxWidth, dim.first)
-                yOffset += dim.second
-            }
-        }
-
-        return maxWidth to yOffset
     }
 
-    private val breakdownHud by HUD("Breakdown Splits", "Displays the detailed breakdown splits.", example = { drawBreakdown(true) }) { drawBreakdown(false) }
+    // 終わった区間の表示は、区間が進むまで変わらない
+    private var finishedKey: Any? = null
+    private var finishedText = emptyList<String>()
 
-    private fun GuiGraphicsExtractor.drawBreakdown(example: Boolean): Pair<Int, Int> {
-        if (!breakdownEnabled && !example) return 0 to 0
-        if (!example && !isF7OrM7) return 0 to 0
+    private fun finishedLines(floorNum: Int): List<String> {
+        val key = Triple(currentRun.size, currentStage, DungeonListener.floor)
+        if (key != finishedKey) {
+            finishedText = currentRun.mapIndexed { index, split -> createHudText(index, split.name, split.time, split.tick, floorNum) }
+            finishedKey = key
+        }
+        return finishedText
+    }
 
-        val lines = if (example) {
+    private val breakdownHud by HUD("Breakdown Splits", "Displays the detailed breakdown splits.", example = { drawExample(breakdownLines(true)) }) { drawLines(breakdownLines(false)) }
+
+    private fun breakdownLines(example: Boolean): List<String> {
+        if (!breakdownEnabled && !example) return emptyList()
+        if (!example && !isF7OrM7) return emptyList()
+
+        return if (example) {
             listOf(
                 "§7§n§lMAXOR BREAKDOWN",
                 "§bCrystals > §a1.50s",
@@ -126,19 +135,6 @@ object TrueSplit : Module(
                 }
             }
         }
-
-        if (lines.isEmpty()) return 0 to 0
-
-        var yOffset = 0
-        var maxWidth = 0
-
-        lines.forEach { line ->
-            val dim = textDim(line, 0, yOffset)
-            maxWidth = maxOf(maxWidth, dim.first)
-            yOffset += dim.second
-        }
-
-        return maxWidth to yOffset
     }
 
     private val breakdownEnabled: Boolean by BooleanSetting(
@@ -194,6 +190,7 @@ object TrueSplit : Module(
     private var stormEnraged = false
 
     val regex = Regex("""\s*Team Score:.*""")
+    private val termRegex = Regex(".+ (?:activated|completed) a .+! \\((\\d+)/(\\d+)\\)")
 
     init {
         on<LevelEvent.Load> {
@@ -233,6 +230,7 @@ object TrueSplit : Module(
 
     private fun reset() {
         currentRun.clear()
+        finishedKey = null
         currentBreakdownLines.clear()
         currentStage = 0
         tickCounter = 0
@@ -267,7 +265,7 @@ object TrueSplit : Module(
         if (regex.matches(msg)) {
             if (isF7OrM7) {
                 scope.launch {
-                    Thread.sleep(500)
+                    delay(500)
                     printBreakdown()
                 }
             }
@@ -401,7 +399,7 @@ object TrueSplit : Module(
             gateDestroyed = true
             checkForwardTermStage()
         }
-        val termMatch = Regex(".+ (?:activated|completed) a .+! \\((\\d+)/(\\d+)\\)").find(msg)
+        val termMatch = termRegex.find(msg)
 
         if (termMatch != null) {
             val (currentStr, totalStr) = termMatch.destructured
