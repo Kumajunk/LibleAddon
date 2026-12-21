@@ -4,6 +4,7 @@ import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.ColorSetting
 import com.odtheking.odin.clickgui.settings.impl.DropdownSetting
 import com.odtheking.odin.clickgui.settings.impl.NumberSetting
+import com.odtheking.odin.clickgui.settings.impl.SelectorSetting
 import com.odtheking.odin.events.MessageEvent
 import com.odtheking.odin.events.LevelEvent
 import com.odtheking.odin.events.core.on
@@ -15,6 +16,7 @@ import com.odtheking.odin.utils.handlers.schedule
 import com.odtheking.odin.utils.noControlCodes
 import com.odtheking.odin.utils.playSoundSettings
 import com.odtheking.odin.utils.render.textDim
+import com.odtheking.odin.utils.skyblock.dungeon.DungeonClass
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
 import net.kumajunk.libleaddon.LibleAddon.playerName
 import net.minecraft.client.gui.GuiGraphicsExtractor
@@ -25,19 +27,22 @@ object PreEnterNotifier : Module(
 ) {
     // --- Phase 2 Detection Settings ---
     private val forceP2True by BooleanSetting("Force P2 True", false, desc = "Force Phase 2 detection to true for debugging. \nDon't Touch This Unless Testing!")
-    private val drawCentered by BooleanSetting("Draw Centered", true, desc = "Draw notifications centered on the screen.")
+    private val drawCentered by BooleanSetting("Draw Centered", true, desc = "Keep notifications centered in their HUD box regardless of text length.")
+    private const val CENTERED_WIDTH = 120
+
+    private enum class NameDisplay { PLAYER_NAME, CLASS_NAME }
+    private val nameDisplay by SelectorSetting("Name Display", NameDisplay.PLAYER_NAME, desc = "Show the player's name or their class in notifications. Both use the class color.")
 
     // --- EE Notifier Settings ---
-    private val classNotify by BooleanSetting("Notify Class", false, desc = "Enable draw class notifications.")
     private val eeNotifyDisplayTime by NumberSetting("EE Display Time", 3.0, 1.0..10.0, 0.5, desc = "Duration to display the EE notification.")
     private val eeNotifierColor by ColorSetting("EE Notifier Color", Colors.MINECRAFT_RED, desc = "Color of the EE notification text.")
     private val eeSoundDropdown by DropdownSetting("EE Sound", desc = "")
     private val eeSoundSettings = createSoundSettings("EE Notification Sound", "entity.experience_orb.pickup") { eeSoundDropdown }
     
     private val eeHud by HUD("EE Notifier HUD", desc = "Displays EE device notifications on HUD.", toggleable = false, example = {
-        textDimCentered("$playerName is At SS!", 0, 0, eeNotifierColor, drawCentered)
+        textDimCentered(eeText(playerName ?: "Player", DungeonClass.MAGE, "At SS!"), eeNotifierColor, drawCentered)
     }) {
-        if (drawEEHud) textDimCentered(eeMessage, 0, 0, eeNotifierColor, drawCentered)
+        if (drawEEHud) textDimCentered(eeMessage, eeNotifierColor, drawCentered)
     }
 
     // --- Melody Notifier Settings ---
@@ -48,9 +53,9 @@ object PreEnterNotifier : Module(
     private val melodySoundSettings = createSoundSettings("Melody Notification Sound", "entity.experience_orb.pickup") { melodySoundDropdown }
 
     private val melodyHud by HUD("Melody Notifier HUD", desc = "Displays Melody terminal notifications on HUD.", toggleable = false, example = {
-        textDimCentered("$playerName Has Melody! (25%)", 0, 0, melodyNotifyColor, drawCentered)
+        textDimCentered(melodyText(playerName ?: "Player", DungeonClass.MAGE, "25%"), melodyNotifyColor, drawCentered)
     }) {
-        if (drawMelodyHud) textDimCentered(melodyMessage, 0, 0, melodyNotifyColor, drawCentered)
+        if (drawMelodyHud) textDimCentered(melodyMessage, melodyNotifyColor, drawCentered)
     }
 
     private val partyRegex = Regex("^Party > (?:.+ )?(\\w+): (.+)")
@@ -91,16 +96,13 @@ object PreEnterNotifier : Module(
             val selfName = mc.player?.name?.string ?: return@on
             if (player == selfName) return@on
 
+            val playerClass = DungeonUtils.dungeonTeammates.find { it.name == player }?.clazz
+
             // EE Notification (At/Inside/Outside)
             if ((isP2 || forceP2True) &&
                 eeRegex.containsMatchIn(message)) {
 
-                if (classNotify) {
-                    val playerClass = DungeonUtils.dungeonTeammates.find { it.name == player } ?: return@on
-                    eeMessage = "[${playerClass.clazz.name[0]}] $player is $message!"
-                } else {
-                    eeMessage = "$player is $message!"
-                }
+                eeMessage = eeText(player, playerClass, message)
                 drawEEHud = true
                 playSoundSettings(eeSoundSettings())
                 val id = ++eeCount
@@ -127,12 +129,7 @@ object PreEnterNotifier : Module(
                             }
                         }
                     }
-                    if (classNotify) {
-                        val playerClass = DungeonUtils.dungeonTeammates.find { it.name == player } ?: return@on
-                        melodyMessage = "[${playerClass.clazz.name[0]}] $player Has Melody! ($progress)"
-                    } else {
-                        melodyMessage = "$player Has Melody! ($progress)"
-                    }
+                    melodyMessage = melodyText(player, playerClass, progress)
                     drawMelodyHud = true
                     playSoundSettings(melodySoundSettings())
                     val id = ++melodyCount
@@ -149,21 +146,31 @@ object PreEnterNotifier : Module(
         }
     }
 
+    private fun eeText(player: String, clazz: DungeonClass?, message: String) =
+        "${displayName(player, clazz)} is ${message.replaceFirstChar { it.lowercase() }.trimEnd('!')}!"
+
+    private fun melodyText(player: String, clazz: DungeonClass?, progress: String) =
+        "${displayName(player, clazz)} Has Melody! ($progress)"
+
     /**
-     * 中央揃えでテキストを描画するヘルパー関数
-     * HUDラムダ内で使用するためのGuiGraphics拡張関数
-     * @param text 描画するテキスト
-     * @param x X座標（中央位置）
-     * @param y Y座標
-     * @param color テキストの色
-     * @return テキストの幅と高さのペア
+     * 設定に応じてプレイヤー名かクラス名をクラスの色で返す。クラスが不明な場合は色なしのプレイヤー名を返す
      */
-    private fun GuiGraphicsExtractor.textDimCentered(text: String, x: Int, y: Int, color: Color, isCenter: Boolean): Pair<Int, Int> {
-        if (!isCenter) {
-            return this.textDim(text, x, y, color)
+    private fun displayName(player: String, clazz: DungeonClass?): String {
+        if (clazz == null || clazz == DungeonClass.EMPTY) return player
+        val name = when (nameDisplay) {
+            NameDisplay.PLAYER_NAME -> player
+            NameDisplay.CLASS_NAME -> clazz.name.lowercase().replaceFirstChar { it.uppercase() }
         }
-        val textWidth = mc.font.width(text)
-        val centeredX = x - textWidth / 2
-        return this.textDim(text, centeredX, y, color)
+        return "§${clazz.colorCode}$name§r"
+    }
+
+    /**
+     * 固定幅の枠の中央にテキストを描画する。枠の幅が変わらないため、文字数が変わっても中心は動かない
+     * @return 編集画面の枠に使う幅と高さ
+     */
+    private fun GuiGraphicsExtractor.textDimCentered(text: String, color: Color, isCenter: Boolean): Pair<Int, Int> {
+        if (!isCenter) return textDim(text, 0, 0, color)
+        val (_, height) = textDim(text, (CENTERED_WIDTH - mc.font.width(text)) / 2, 0, color)
+        return CENTERED_WIDTH to height
     }
 }
