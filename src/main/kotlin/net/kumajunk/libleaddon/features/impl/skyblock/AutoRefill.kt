@@ -62,6 +62,7 @@ object AutoRefill : Module(
     private var pearlLastCount = -1
     private var superboomLastCount = -1
 
+    private const val COMMAND_INTERVAL = 2000L // /gfs はアイテムが違っても続けて実行できない
     private const val REFILL_COOLDOWN = 5000L
     private const val EMPTY_SACK_COOLDOWN = 60000L
 
@@ -79,6 +80,9 @@ object AutoRefill : Module(
 
             if (isDead) return@on
 
+            val now = System.currentTimeMillis()
+            if (now - maxOf(pearlLastRefillTime, superboomLastRefillTime) < COMMAND_INTERVAL) return@on
+
             if (isPearlRefill.value) {
                 val pearlCount = mc.player?.inventory?.find {
                     it.itemId == "ENDER_PEARL"
@@ -87,8 +91,6 @@ object AutoRefill : Module(
                 if (pearlCount >= pearlThreshold.value) pearlLastCount = -1
 
                 if (pearlCount != 0 || isZeroRefill.value) {
-                    val now = System.currentTimeMillis()
-
                     if (
                         pearlCount < pearlThreshold.value &&
                         now - pearlLastRefillTime >= cooldown(pearlCount, pearlLastCount)
@@ -111,8 +113,6 @@ object AutoRefill : Module(
                 if (superboomCount >= superboomThreshold.value) superboomLastCount = -1
 
                 if (superboomCount != 0 || isZeroRefill.value) {
-                    val now = System.currentTimeMillis()
-
                     if (
                         superboomCount < superboomThreshold.value &&
                         now - superboomLastRefillTime >= cooldown(superboomCount, superboomLastCount)
@@ -135,6 +135,12 @@ object AutoRefill : Module(
         }
 
         on<MessageEvent.Chat> {
+            // クールダウンで失敗した場合は個数が増えないため、サックが空と誤認しないようにする
+            if (message.startsWith("Command Failed: This command is on cooldown!")) {
+                pearlLastCount = -1
+                superboomLastCount = -1
+            }
+
             if (DungeonUtils.inDungeons) {
                 val msg = message.noControlCodes
 
