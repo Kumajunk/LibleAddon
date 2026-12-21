@@ -6,7 +6,6 @@ import com.odtheking.odin.events.core.on
 import com.odtheking.odin.events.core.onReceive
 import com.odtheking.odin.features.Module
 import com.odtheking.odin.features.impl.dungeon.map.DungeonScan
-import com.odtheking.odin.features.impl.dungeon.map.SpecialColumn
 import com.odtheking.odin.features.impl.dungeon.map.tile.DungeonRoom
 import com.odtheking.odin.features.impl.dungeon.map.tile.RoomType
 import com.odtheking.odin.utils.noControlCodes
@@ -40,29 +39,33 @@ object BloodRushSplit : Module(
         onReceive<ClientboundSystemChatPacket> {
             val msg = content.string.noControlCodes
 
-            // Blood Rush開始（Mortのメッセージ）
-            if (msg.contains("Mort:") && msg.contains("I found this map")) {
-                brStart = System.currentTimeMillis()
-                clearTimes.add(0L)
-            }
+            mc.execute { handleMessage(msg) } // パケットは通信スレッドで届く
+        }
+    }
 
-            // WITHERドア開放 -> スプリット記録
-            if (brStart > 0 && msg.contains("opened a WITHER door")) {
-                clearTimes.add(System.currentTimeMillis() - brStart)
-            }
+    private fun handleMessage(msg: String) {
+        // Blood Rush開始（Mortのメッセージ）
+        if (msg.contains("Mort:") && msg.contains("I found this map")) {
+            brStart = System.currentTimeMillis()
+            clearTimes.add(0L)
+        }
 
-            // BLOODドア開放 -> ルート計算・結果表示
-            if (brStart > 0 && msg.contains("BLOOD DOOR") && msg.contains("opened")) {
-                clearTimes.add(System.currentTimeMillis() - brStart)
+        // WITHERドア開放 -> スプリット記録
+        if (brStart > 0 && msg.contains("opened a WITHER door")) {
+            clearTimes.add(System.currentTimeMillis() - brStart)
+        }
 
-                // ルート計算
-                val route = getBloodRushRoute()
-                    .filter { it !in omitRooms }
-                rooms.addAll(route)
+        // BLOODドア開放 -> ルート計算・結果表示
+        if (brStart > 0 && msg.contains("BLOOD DOOR") && msg.contains("opened")) {
+            clearTimes.add(System.currentTimeMillis() - brStart)
 
-                displaySplits()
-                reset()
-            }
+            // ルート計算
+            val route = getBloodRushRoute()
+                .filter { it !in omitRooms }
+            rooms.addAll(route)
+
+            displaySplits()
+            reset()
         }
     }
 
@@ -116,14 +119,13 @@ object BloodRushSplit : Module(
             if (showTotalTime) append("\n§b§lTotal Time§f: ${String.format("%.2f", (clearTimes.last() / 1000.0))}s \n")
             append("§f§m------------------------------§r\n")
         }
-        mc.execute { mc.gui.chat.addClientSystemMessage(Component.literal(message)) }
+        mc.execute { mc.gui.hud.chat.addClientSystemMessage(Component.literal(message)) }
     }
 
     /**
      * 状態をリセット
      */
     private fun reset() {
-        SpecialColumn.unload()
         rooms.clear()
         clearTimes.clear()
         brStart = 0L

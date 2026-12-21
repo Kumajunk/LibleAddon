@@ -29,33 +29,28 @@ object PreEnterNotifier : Module(
 
     // --- EE Notifier Settings ---
     private val classNotify by BooleanSetting("Notify Class", false, desc = "Enable draw class notifications.")
-    private val eeNotifyDisplayTime by NumberSetting("EE Display Time", 3.0, 1.0, 10.0, 0.5, desc = "Duration to display the EE notification.")
+    private val eeNotifyDisplayTime by NumberSetting("EE Display Time", 3.0, 1.0..10.0, 0.5, desc = "Duration to display the EE notification.")
     private val eeNotifierColor by ColorSetting("EE Notifier Color", Colors.MINECRAFT_RED, desc = "Color of the EE notification text.")
-    private val eeSoundDropdown by DropdownSetting("EE Sound")
+    private val eeSoundDropdown by DropdownSetting("EE Sound", desc = "")
     private val eeSoundSettings = createSoundSettings("EE Notification Sound", "entity.experience_orb.pickup") { eeSoundDropdown }
     
-    private val eeHud by HUD("EE Notifier HUD", desc = "Displays EE device notifications on HUD.", toggleable = false) {
-        if (it) {
-            return@HUD textDimCentered("$playerName is At SS!", 0, 0, eeNotifierColor, drawCentered)
-
-        }
-        else if (!drawEEHud) return@HUD 0 to 0
-        textDimCentered(eeMessage, 0, 0, eeNotifierColor, drawCentered)
+    private val eeHud by HUD("EE Notifier HUD", desc = "Displays EE device notifications on HUD.", toggleable = false, example = {
+        textDimCentered("$playerName is At SS!", 0, 0, eeNotifierColor, drawCentered)
+    }) {
+        if (drawEEHud) textDimCentered(eeMessage, 0, 0, eeNotifierColor, drawCentered)
     }
 
     // --- Melody Notifier Settings ---
     private val isNotifyMelody by BooleanSetting("Notify Melody", true, desc = "Enable Melody terminal notifications.")
-    private val melodyNotifyDisplayTime by NumberSetting("Melody Display Time", 3.0, 1.0, 10.0, 0.5, desc = "Duration to display the Melody notification.")
+    private val melodyNotifyDisplayTime by NumberSetting("Melody Display Time", 3.0, 1.0..10.0, 0.5, desc = "Duration to display the Melody notification.")
     private val melodyNotifyColor by ColorSetting("Melody Notifier Color", Colors.MINECRAFT_GREEN, desc = "Color of the Melody notification text.")
-    private val melodySoundDropdown by DropdownSetting("Melody Sound")
+    private val melodySoundDropdown by DropdownSetting("Melody Sound", desc = "")
     private val melodySoundSettings = createSoundSettings("Melody Notification Sound", "entity.experience_orb.pickup") { melodySoundDropdown }
 
-    private val melodyHud by HUD("Melody Notifier HUD", desc = "Displays Melody terminal notifications on HUD.", toggleable = false) {
-        if (it) {
-            return@HUD textDimCentered("$playerName Has Melody! (25%)", 0, 0, melodyNotifyColor, drawCentered)
-        }
-        else if (!drawMelodyHud) return@HUD 0 to 0
-        textDimCentered(melodyMessage, 0, 0, melodyNotifyColor, drawCentered)
+    private val melodyHud by HUD("Melody Notifier HUD", desc = "Displays Melody terminal notifications on HUD.", toggleable = false, example = {
+        textDimCentered("$playerName Has Melody! (25%)", 0, 0, melodyNotifyColor, drawCentered)
+    }) {
+        if (drawMelodyHud) textDimCentered(melodyMessage, 0, 0, melodyNotifyColor, drawCentered)
     }
 
     private val partyRegex = Regex("^Party > (?:.+ )?(\\w+): (.+)")
@@ -63,8 +58,10 @@ object PreEnterNotifier : Module(
     // --- State ---
     private var isP2 = false
     private var drawEEHud = false
+    private var eeCount = 0
     private var eeMessage = ""
     private var drawMelodyHud = false
+    private var melodyCount = 0
     private var melodyMessage = ""
 
     init {
@@ -106,7 +103,8 @@ object PreEnterNotifier : Module(
                 }
                 drawEEHud = true
                 playSoundSettings(eeSoundSettings())
-                schedule((eeNotifyDisplayTime * 20).toInt()) { drawEEHud = false }
+                val id = ++eeCount
+                schedule((eeNotifyDisplayTime * 20).toInt()) { if (id == eeCount) drawEEHud = false }
             }
 
             // Melody Notification
@@ -137,13 +135,14 @@ object PreEnterNotifier : Module(
                     }
                     drawMelodyHud = true
                     playSoundSettings(melodySoundSettings())
-                    schedule((melodyNotifyDisplayTime * 20).toInt()) { drawMelodyHud = false }
+                    val id = ++melodyCount
+                    schedule((melodyNotifyDisplayTime * 20).toInt()) { if (id == melodyCount) drawMelodyHud = false }
                  }
             }
         }
 
         // World Unload Reset
-        on<LevelEvent.Unload> {
+        on<LevelEvent.Load> {
             isP2 = false
             drawEEHud = false
             drawMelodyHud = false

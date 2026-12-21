@@ -7,6 +7,7 @@ import com.odtheking.odin.events.core.on
 import com.odtheking.odin.features.Module
 import com.odtheking.odin.utils.Color
 import com.odtheking.odin.utils.noControlCodes
+import com.odtheking.odin.utils.render.text
 import com.odtheking.odin.utils.render.textDim
 
 /**
@@ -33,22 +34,16 @@ object PurplePad : Module(
     private val purplePadPattern = Regex("""^\[BOSS] Storm: (ENERGY HEED MY CALL|THUNDER LET ME BE YOUR CATALYST)!$""")
 
     // HUD設定
-    private val timerHud by HUD("Purple Pad Timer", desc = "Displays Purple Pad countdown timer.", toggleable = false) { example ->
-        if (example) {
-            // プレビュー表示
-            textDim("4.80", 0, 0, timerColor)
-        } else if (!isTimerActive) {
-            0 to 0
-        } else {
+    private val timerHud by HUD("Purple Pad Timer", desc = "Displays Purple Pad countdown timer.", toggleable = false, example = { textDim("4.80", 0, 0, timerColor) }) {
+        if (isTimerActive) {
             val remainingMs = purplePadEndTime - System.currentTimeMillis()
             if (remainingMs <= 0) {
                 isTimerActive = false
-                0 to 0
             } else {
                 // 残り時間を秒単位で表示（小数点2桁）
                 val remainingSeconds = remainingMs / 1000.0
                 val timerText = String.format("%.2f", remainingSeconds)
-                textDim(timerText, 0, 0, timerColor)
+                text(timerText, 0, 0, timerColor)
             }
         }
     }
@@ -64,8 +59,8 @@ object PurplePad : Module(
             }
         }
 
-        // ワールドアンロード時にリセット
-        on<LevelEvent.Unload> {
+        // ワールドロード時にリセット
+        on<LevelEvent.Load> {
             purplePadEndTime = 0L
             isTimerActive = false
         }

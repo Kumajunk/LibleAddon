@@ -2,8 +2,8 @@ package net.kumajunk.libleaddon.features.impl.dungeon
 
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.ColorSetting
-import com.odtheking.odin.events.PacketEvent
-import com.odtheking.odin.events.RenderEvent
+import com.odtheking.odin.events.EntityEvent
+import com.odtheking.odin.events.RenderExtractEvent
 import com.odtheking.odin.events.TickEvent
 import com.odtheking.odin.events.LevelEvent
 import com.odtheking.odin.events.core.on
@@ -13,15 +13,12 @@ import com.odtheking.odin.utils.Color.Companion.withAlpha
 import com.odtheking.odin.utils.render.drawFilledBox
 import com.odtheking.odin.utils.render.drawWireFrameBox
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
-import net.minecraft.network.protocol.game.ClientboundAddEntityPacket
-import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket
 import net.minecraft.world.entity.Entity
-import net.minecraft.world.entity.EntityType
+import net.minecraft.world.entity.EntityTypes
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.ambient.Bat
 import net.minecraft.world.entity.boss.wither.WitherBoss
 import net.minecraft.world.entity.decoration.ArmorStand
-import net.minecraft.world.entity.monster.EnderMan
 import net.minecraft.world.entity.player.Player
 
 object StarMobHighlight : Module(
@@ -30,8 +27,6 @@ object StarMobHighlight : Module(
 ) {
     // 検知済みのアーマースタンドを記録（重複検知防止）
     private val checkedArmorStands = HashSet<Int>()
-
-    private val tickScannedArmorStands = HashSet<Int>()
 
     // スター付きモブのエンティティID一覧
     private val starMobs = HashSet<Int>()
@@ -121,53 +116,30 @@ object StarMobHighlight : Module(
     )
 
     init {
-        // ワールドアンロード時にデータをクリア
-        on<LevelEvent.Unload> {
+        // ワールドロード時にデータをクリア
+        on<LevelEvent.Load> {
             checkedArmorStands.clear()
-            tickScannedArmorStands.clear()
             starMobs.clear()
         }
 
-        // パケット受信時にスター付きモブを検知
-        on<PacketEvent.Receive> {
-            if (!DungeonUtils.inClear) return@on
+        // ミニボスは出現時に名前で判定する
+        on<EntityEvent.Add> {
+            if (!DungeonUtils.inClear || entity !is Player) return@on
+            if (entity.name.string in listOf(
+                    "Shadow Assassin",
+                    "Lost Adventurer",
+                    "Diamond Guy",
+                    "King Midas"
+                )) starMobs.add(entity.id)
+        }
 
-            val p = packet
-            if (p is ClientboundSetEntityDataPacket) {
-                val world = mc.level ?: return@on
-                val entity = world.getEntity(p.id) ?: return@on
-
-                if (entity is ArmorStand && entity.hasCustomName()) {
-                    val customName = entity.customName?.string ?: return@on
-
-                    // スターマーク（§6✯）を含む名前を持つアーマースタンドを検出
-                    if (customName.contains("§6✯") || customName.contains("✯")) {
-                        checkStarMob(entity)
-                    }
-                }
-            }
-
-            if (p is ClientboundAddEntityPacket) {
-
-                if (p.type != EntityType.PLAYER) return@on
-
-                val info = mc.connection?.getPlayerInfo(p.uuid) ?: return@on
-                val name = info.profile.name
-
-                if (name !in listOf(
-                        "Shadow Assassin",
-                        "Lost Adventurer",
-                        "Diamond Guy",
-                        "King Midas"
-                    )) return@on
-
-                val entity = mc.level?.getEntity(p.id) ?: return@on
-                starMobs.add(entity.id)
-            }
+        on<EntityEvent.Remove> {
+            starMobs.remove(entity.id)
+            checkedArmorStands.remove(entity.id)
         }
 
         // レンダリングイベントでESPを描画
-        on<RenderEvent.Extract> {
+        on<RenderExtractEvent> {
             if (!DungeonUtils.inClear) return@on
 
             val world = mc.level ?: return@on
@@ -191,12 +163,11 @@ object StarMobHighlight : Module(
             for (entity in world.entitiesForRendering()) {
                 if (entity !is ArmorStand) continue
                 if (!entity.hasCustomName()) continue
-                if (entity.id in tickScannedArmorStands) continue
+                if (entity.id in checkedArmorStands) continue
 
                 val name = entity.customName?.string ?: continue
                 if (!name.contains("§6✯") && !name.contains("✯")) continue
 
-                tickScannedArmorStands.add(entity.id)
                 checkStarMob(entity)
             }
         }
@@ -243,10 +214,6 @@ object StarMobHighlight : Module(
             is Bat ->
                 if (espBats.value && !entity.isInvisible && !entity.isPassenger)
                     batColor.value else null
-
-            is EnderMan ->
-                if (entity.id in starMobs && espFels.value && entity.name.string == "Dinnerbone")
-                    felColor.value else null
 
             is Player -> {
 
@@ -296,16 +263,17 @@ object StarMobHighlight : Module(
                 }
             }
 
-            else -> null
+            else ->
+                if (entity.type == EntityTypes.ENDERMAN && entity.id in starMobs && espFels.value && entity.name.string == "Dinnerbone")
+                    felColor.value else null
         }
     }
 
-    private fun RenderEvent.Extract.drawNormalHighlight(entity: Entity, color: Color, isFilled: Boolean) {
+    private fun RenderExtractEvent.drawNormalHighlight(entity: Entity, color: Color, isFilled: Boolean) {
         val box = entity.boundingBox
         drawWireFrameBox(box, color, 1f, true)
         if (isFilled) {
-            color.withAlpha(0.3f, false)
-            drawFilledBox(box, color, true)
+            drawFilledBox(box, color.withAlpha(0.3f), true)
         }
     }
 }

@@ -17,6 +17,7 @@ import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
 import com.odtheking.odin.utils.toFixed
 import kotlinx.coroutines.launch
 import net.minecraft.network.protocol.game.ClientboundSoundPacket
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.HoverEvent
 import net.minecraft.network.chat.Style
@@ -33,8 +34,10 @@ object TrueSplit : Module(
     private val inDungeons: Boolean
         get() = DungeonUtils.inDungeons
 
-    private val mainHud by HUD("Main Splits", "Displays the main split timers.") { example ->
-        if (!example && !inDungeons) return@HUD 0 to 0
+    private val mainHud by HUD("Main Splits", "Displays the main split timers.", example = { drawMainSplits(true) }) { drawMainSplits(false) }
+
+    private fun GuiGraphicsExtractor.drawMainSplits(example: Boolean): Pair<Int, Int> {
+        if (!example && !inDungeons) return 0 to 0
 
         val floorNum = DungeonListener.floor?.floorNumber ?: 7
         val floorToUse = if (example) 7 else floorNum
@@ -76,7 +79,7 @@ object TrueSplit : Module(
             }
         }
 
-        if (lines.isEmpty()) return@HUD 0 to 0
+        if (lines.isEmpty()) return 0 to 0
 
         var yOffset = 0
         var maxWidth = 0
@@ -89,12 +92,14 @@ object TrueSplit : Module(
             }
         }
 
-        maxWidth to yOffset
+        return maxWidth to yOffset
     }
 
-    private val breakdownHud by HUD("Breakdown Splits", "Displays the detailed breakdown splits.") { example ->
-        if (!breakdownEnabled && !example) return@HUD 0 to 0
-        if (!example && !isF7OrM7) return@HUD 0 to 0
+    private val breakdownHud by HUD("Breakdown Splits", "Displays the detailed breakdown splits.", example = { drawBreakdown(true) }) { drawBreakdown(false) }
+
+    private fun GuiGraphicsExtractor.drawBreakdown(example: Boolean): Pair<Int, Int> {
+        if (!breakdownEnabled && !example) return 0 to 0
+        if (!example && !isF7OrM7) return 0 to 0
 
         val lines = if (example) {
             listOf(
@@ -122,7 +127,7 @@ object TrueSplit : Module(
             }
         }
 
-        if (lines.isEmpty()) return@HUD 0 to 0
+        if (lines.isEmpty()) return 0 to 0
 
         var yOffset = 0
         var maxWidth = 0
@@ -133,7 +138,7 @@ object TrueSplit : Module(
             yOffset += dim.second
         }
 
-        maxWidth to yOffset
+        return maxWidth to yOffset
     }
 
     private val breakdownEnabled: Boolean by BooleanSetting(
@@ -144,16 +149,14 @@ object TrueSplit : Module(
     private val scrollLength: Int by NumberSetting(
         "Breakdown Scroll Length",
         7,
-        1,
-        20,
+        1..20,
         1,
         desc = "Number of lines to show in the breakdown HUD."
     )
     private val scrollDelay: Int by NumberSetting(
         "Breakdown Scroll Delay",
         5,
-        0,
-        20,
+        0..20,
         1,
         unit = "seconds",
         desc = "Delay in seconds before scrolling to the next breakdown section."
@@ -261,7 +264,7 @@ object TrueSplit : Module(
             currentStage = 1 // Start waiting for Blood Open (Stage 1)
             return
         }
-        if (regex.containsMatchIn(msg)) {
+        if (regex.matches(msg)) {
             if (isF7OrM7) {
                 scope.launch {
                     Thread.sleep(500)

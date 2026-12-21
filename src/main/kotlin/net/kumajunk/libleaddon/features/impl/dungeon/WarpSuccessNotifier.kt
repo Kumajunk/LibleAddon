@@ -11,6 +11,7 @@ import com.odtheking.odin.utils.createSoundSettings
 import com.odtheking.odin.utils.handlers.schedule
 import com.odtheking.odin.utils.noControlCodes
 import com.odtheking.odin.utils.playSoundSettings
+import com.odtheking.odin.utils.render.text
 import com.odtheking.odin.utils.render.textDim
 import com.odtheking.odin.utils.sendCommand
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
@@ -27,9 +28,8 @@ object WarpSuccessNotifier : Module(
         default = true,
         desc = "Sends a message to party chat if someone fails to warp."
     )
-    private val hud by HUD(name, desc = "Displays warp is not success Announcement on HUD.", false) {
-        if (!it && !drawHUD) return@HUD 0 to 0
-        textDim("SOMEONE IS NOT WARPED", 0, 0, color)
+    private val hud by HUD(name, desc = "Displays warp is not success Announcement on HUD.", false, example = { textDim("SOMEONE IS NOT WARPED", 0, 0, color) }) {
+        if (drawHUD) text("SOMEONE IS NOT WARPED", 0, 0, color)
     }
     private val color by ColorSetting(
         name = "HUD Color",
@@ -37,7 +37,7 @@ object WarpSuccessNotifier : Module(
         desc = "Color of the HUD text."
     )
 
-    private val soundDropDown by DropdownSetting("Sound")
+    private val soundDropDown by DropdownSetting("Sound", desc = "")
     private val soundSettings = createSoundSettings("Notification Sound Setting", "entity.experience_orb.pickup") { soundDropDown }
 
     private var drawHUD = false

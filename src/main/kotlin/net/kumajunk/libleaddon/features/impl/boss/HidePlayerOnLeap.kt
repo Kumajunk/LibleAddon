@@ -19,8 +19,7 @@ object HidePlayerOnLeap : Module(
     private val hideTime by NumberSetting(
         name = "Hide Time",
         default = 3.0,
-        min = 1.0,
-        max = 10.0,
+        range = 1.0..10.0,
         increment = 0.5,
         desc = "Time in seconds to hide players after leaping."
     )
@@ -28,6 +27,7 @@ object HidePlayerOnLeap : Module(
     private val leapRegex = Regex("""You have teleported to (\w+)!""")
 
     private var hidePlayers = false
+    private var leapCount = 0
 
     @JvmStatic
     fun shouldRenderPlayer(entity: Entity): Boolean {
@@ -50,7 +50,9 @@ object HidePlayerOnLeap : Module(
             hidePlayers = true
             addonMessage("Hiding Players")
 
+            val leap = ++leapCount
             schedule((hideTime * 20).toInt()) {
+                if (leap != leapCount) return@schedule // 後のリープが延長中
                 hidePlayers = false
                 addonMessage("Showing Players")
             }

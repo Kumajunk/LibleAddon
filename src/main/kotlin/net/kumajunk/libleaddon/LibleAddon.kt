@@ -2,10 +2,12 @@ package net.kumajunk.libleaddon
 
 import com.odtheking.odin.OdinMod.mc
 import com.odtheking.odin.OdinMod.scope
+import com.odtheking.odin.clickgui.ClickGUI
+import com.odtheking.odin.clickgui.ui.Panel
 import com.odtheking.odin.config.ModuleConfig
 import com.odtheking.odin.events.core.EventBus
 import com.odtheking.odin.features.ModuleManager
-import com.odtheking.odin.utils.network.hypixelapi.RequestUtils
+import com.odtheking.odin.features.impl.render.ClickGUIModule.PanelData
 import com.odtheking.odin.utils.network.hypixelapi.RequestUtils.getUuid
 import com.odtheking.odin.features.Module
 import kotlinx.coroutines.launch
@@ -16,6 +18,7 @@ import net.kumajunk.libleaddon.commands.profileViewerCommand
 import net.kumajunk.libleaddon.features.impl.boss.*
 import net.kumajunk.libleaddon.features.impl.dungeon.*
 import net.kumajunk.libleaddon.features.impl.render.HideArmor
+import net.kumajunk.libleaddon.features.impl.render.LibleGUI
 import net.kumajunk.libleaddon.features.impl.render.NoFire
 import net.kumajunk.libleaddon.features.impl.render.NoHurtCam
 import net.kumajunk.libleaddon.features.impl.render.RemoveGlow
@@ -28,11 +31,61 @@ object LibleAddon : ClientModInitializer {
     var playerUUID: UUID? = null
     var playerName: String? = null
     
+    // Register modules by adding to the list
+    private val modules: List<Module> = listOf(
+        // dungeon
+        AutoPotionBag,
+        BloodRushSplit,
+        CalcLagLoss,
+        ClassDupeNotifier,
+        CryptReminder,
+        LeapAnnounce,
+        MaskTimer,
+        ScoreMilestone,
+        ShieldCooldown,
+        StarMobHighlight,
+        StatsViewer,
+        WarpCooldown,
+        WarpSuccessNotifier,
+        TrueSplit,
+
+        // boss
+        CoreTime,
+        CrushTimer,
+        CrystalNotifier,
+        DiamanteNotifier,
+        DragPrio,
+        HidePlayerOnLeap,
+        I4Helper,
+        I4Timer,
+        PositionNotifier,
+        Predev,
+        PreEnterNotifier,
+        PurplePad,
+        SimonSaysTimer,
+        StormKillTime,
+
+        // render
+        LibleGUI,
+        HideArmor,
+        NoFire,
+        NoHurtCam,
+        RemoveGlow,
+
+        // skyblock
+        AutoRefill,
+        Soulflow
+    )
+
     /**
-     * List of all modules registered by this addon.
-     * Used by AddonGUI to filter and display only addon modules.
+     * This addon's own Click GUI, containing only this addon's modules.
      */
-    val addonModules = mutableSetOf<Module>()
+    val clickGUI: ClickGUI by lazy {
+        ClickGUI(modules.groupBy { it.category }.map { (category, modules) ->
+            val data = LibleGUI.panelSetting.getOrPut(category.name) { PanelData(category.x, category.y) }
+            Panel(category, modules, data)
+        })
+    }
 
     override fun onInitializeClient() {
         // Register commands by adding to the array
@@ -43,56 +96,8 @@ object LibleAddon : ClientModInitializer {
         // Register objects to event bus by adding to the list
         listOf(this).forEach { EventBus.subscribe(it) }
 
-        // Register modules by adding to the list
-        val modules = arrayOf(
-            // dungeon
-            AutoPotionBag,
-            BloodRushSplit,
-            CalcLagLoss,
-            ClassDupeNotifier,
-            CryptReminder,
-            LeapAnnounce,
-            MaskTimer,
-            ScoreMilestone,
-            ShieldCooldown,
-            StarMobHighlight,
-            StatsViewer,
-            WarpCooldown,
-            WarpSuccessNotifier,
-            TrueSplit,
-
-            // boss
-            CoreTime,
-            CrushTimer,
-            CrystalNotifier,
-            DiamanteNotifier,
-            DragPrio,
-            HidePlayerOnLeap,
-            I4Helper,
-            I4Timer,
-            PositionNotifier,
-            Predev,
-            PreEnterNotifier,
-            PurplePad,
-            SimonSaysTimer,
-            StormKillTime,
-
-            // render
-            HideArmor,
-            NoFire,
-            NoHurtCam,
-            RemoveGlow,
-
-            // skyblock
-            AutoRefill,
-            Soulflow
-        )
-        
-        // Store addon modules for filtering in AddonGUI
-        addonModules.addAll(modules)
-        
         // Register modules with ModuleManager
-        ModuleManager.registerModules(ModuleConfig("LibleAddon.json"), *modules)
+        ModuleManager.registerModules(ModuleConfig("LibleAddon.json"), *modules.toTypedArray())
 
         val name = mc.user.name.takeIf { !it.matches(Regex("Player\\d{2,3}")) } ?: return
         scope.launch {
@@ -105,18 +110,7 @@ object LibleAddon : ClientModInitializer {
                     println("Failed to get UUID for $name: ${it.message}")
                 }
         }
-        scope.launch {
-            RequestUtils.getProfile(name)
-                .fold(
-                    onSuccess = { playerInfo ->
-                        playerInfo.memberData?.let { memberData ->
-                            Soulflow.soulflowCounts = memberData.miscItemData.soulflow
-                        }
-                            ?: println("Failed to get soulflow data for $name")
-                    },
-                    onFailure = { println("Failed to get profile for $name: ${it.message}") }
-                )
-        }
+        Soulflow.updateSoulflowFromAPI()
         println("LibleAddon initialized!")
     }
 

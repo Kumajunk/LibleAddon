@@ -9,6 +9,7 @@ import com.odtheking.odin.events.core.onReceive
 import com.odtheking.odin.features.Module
 import com.odtheking.odin.utils.Color
 import com.odtheking.odin.utils.noControlCodes
+import com.odtheking.odin.utils.render.text
 import com.odtheking.odin.utils.render.textDim
 import net.kumajunk.libleaddon.utils.addonMessage
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket
@@ -26,31 +27,19 @@ object MaskTimer : Module(
      * カタコンベレベル（クールダウン短縮計算用）
      * Bonzo Mask: クールダウン = 360秒 - (cataLevel * 3.6秒)
      */
-    private val cataLevel by NumberSetting("Cata Level", 25, 1, 50, 1, desc = "Your catacombs level for cooldown calculation", unit = "Lvl")
+    private val cataLevel by NumberSetting("Cata Level", 25, 1..50, 1, desc = "Your catacombs level for cooldown calculation", unit = "Lvl")
 
     // HUD設定
     private val timerColor by ColorSetting("Timer Color", Color(85, 255, 255), false, desc = "Color of the timer text on HUD.")
 
     // ====== HUD ======
-    private val timerHud by HUD("Mask Timer", desc = "Displays active mask cooldown timers.", toggleable = false) { example ->
-        if (example) {
-            // プレビュー表示
-            textDim("§9Bonzo Mask§f: §b360.00s", 0, 0, timerColor)
-        } else if (activeTimers.isEmpty()) {
-            0 to 0
-        } else {
-            // 実際のタイマー表示
-            var yOffset = 0
-            for ((key, remaining) in activeTimers) {
-                val mask = masks[key] ?: continue
-                val seconds = remaining / 20.0
-                val text = "${mask.name}§f: §b${String.format("%.2f", seconds)}s"
-                textDim(text, 0, yOffset, timerColor)
-                yOffset += 10
-            }
-            // 最大幅を計算（プレビューと同じ幅を使用）
-            val maxWidth = mc.font.width("§9Bonzo Mask§f: §b360.00s")
-            maxWidth to yOffset
+    private val timerHud by HUD("Mask Timer", desc = "Displays active mask cooldown timers.", toggleable = false, example = { textDim("§9Bonzo Mask§f: §b360.00s", 0, 0, timerColor) }) {
+        var yOffset = 0
+        for ((key, remaining) in activeTimers) {
+            val mask = masks[key] ?: continue
+            val seconds = remaining / 20.0
+            text("${mask.name}§f: §b${String.format("%.2f", seconds)}s", 0, yOffset, timerColor)
+            yOffset += 10
         }
     }
 
@@ -103,21 +92,21 @@ object MaskTimer : Module(
         // ワールドロード時にリセット
         on<LevelEvent.Load> { reset() }
 
-        // チャットメッセージで発動を検知
+        // チャットメッセージで発動を検知（パケットは通信スレッドで届くため、更新はメインスレッドで行う）
         onReceive<ClientboundSystemChatPacket> {
             val msg = content.string.noControlCodes
 
             // Bonzo Mask検知
             if (bonzoRegex.containsMatchIn(msg)) {
-                triggerMask("bonzo")
+                mc.execute { triggerMask("bonzo") }
             }
             // Spirit Mask検知
             else if (msg.contains(SPIRIT_CRITERIA)) {
-                triggerMask("spirit")
+                mc.execute { triggerMask("spirit") }
             }
             // Phoenix Pet検知
             else if (msg.contains(PHOENIX_CRITERIA)) {
-                triggerMask("phoenix")
+                mc.execute { triggerMask("phoenix") }
             }
         }
 

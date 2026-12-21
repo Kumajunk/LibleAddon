@@ -1,7 +1,7 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
-    id("net.fabricmc.fabric-loom") version "1.16-SNAPSHOT"
+    id("net.fabricmc.fabric-loom")
     kotlin("jvm")
     `maven-publish`
 }
@@ -11,6 +11,7 @@ version = property("mod_version")!!
 
 repositories {
     mavenCentral()
+    google() // Compose runtime used by Odin
     maven("https://jitpack.io")
     maven("https://pkgs.dev.azure.com/djtheredstoner/DevAuth/_packaging/public/maven/v1")
 }
@@ -26,38 +27,25 @@ dependencies {
     // implementation(files("libs/Odin-${property("odin_version")}.jar"))
 
     implementation("com.github.stivais:Commodore:${property("commodore_version")}")
-
-    property("minecraft_lwjgl_version").let { lwjglVersion ->
-        implementation("org.lwjgl:lwjgl-nanovg:$lwjglVersion")
-
-        listOf("windows", "linux", "macos", "macos-arm64").forEach { os ->
-            implementation("org.lwjgl:lwjgl-nanovg:$lwjglVersion:natives-$os")
-        }
-    }
 }
 
 loom {
     runConfigs.named("client") {
-        isIdeConfigGenerated = true
-        vmArgs.addAll(
-            arrayOf(
-                "-Dmixin.debug.export=true",
-                "-Ddevauth.enabled=true",
-                "-Ddevauth.account=main",
-                "-XX:+AllowEnhancedClassRedefinition",
-                "-XX:+IgnoreUnrecognizedVMOptions", // AllowEnhancedClassRedefinition is only available on JBR
-            )
+        generateRunConfig.set(true)
+        jvmArguments.addAll(
+            "-Dmixin.debug.export=true",
+            "-Ddevauth.enabled=true",
+            "-Ddevauth.account=main",
+            "-XX:+AllowEnhancedClassRedefinition",
+            "-XX:+IgnoreUnrecognizedVMOptions", // AllowEnhancedClassRedefinition is only available on JBR
         )
+        jvmArguments.add(configurations.compileClasspath.map { classpath ->
+            "-javaagent:${classpath.first { it.name.startsWith("sponge-mixin") }}"
+        })
     }
 
     runConfigs.named("server") {
-        isIdeConfigGenerated = false
-    }
-}
-
-afterEvaluate {
-    loom.runs.named("client") {
-        vmArg("-javaagent:${configurations.compileClasspath.get().find { it.name.contains("sponge-mixin") }}")
+        generateRunConfig.set(false)
     }
 }
 
@@ -70,7 +58,8 @@ tasks {
                     "loader_version" to project.property("loader_version"),
                     "fabric_api_version" to project.property("fabric_api_version"),
                     "minecraft_version_range" to project.property("minecraft_version_range"),
-                    "fabric_kotlin_version" to project.property("fabric_kotlin_version")
+                    "fabric_kotlin_version" to project.property("fabric_kotlin_version"),
+                    "odin_version" to project.property("odin_version")
                 )
             )
         }

@@ -2,9 +2,11 @@ package net.kumajunk.libleaddon.commands
 
 import com.github.stivais.commodore.Commodore
 import com.github.stivais.commodore.utils.GreedyString
+import com.odtheking.odin.OdinMod
 import com.odtheking.odin.OdinMod.mc
 import com.odtheking.odin.OdinMod.scope
 import com.odtheking.odin.utils.calculateDungeonLevel
+import com.odtheking.odin.utils.capitalizeWords
 import com.odtheking.odin.utils.formatNumber
 import com.odtheking.odin.utils.formatTime
 import com.odtheking.odin.utils.handlers.schedule
@@ -12,8 +14,8 @@ import com.odtheking.odin.utils.network.hypixelapi.HypixelData
 import com.odtheking.odin.utils.network.hypixelapi.RequestUtils
 import com.odtheking.odin.utils.toFixed
 import kotlinx.coroutines.launch
-import net.kumajunk.libleaddon.clickgui.AddonGUI
-import net.kumajunk.libleaddon.clickgui.OdinGUI
+import net.kumajunk.libleaddon.LibleAddon
+import net.kumajunk.libleaddon.utils.ProfileExtras
 import net.kumajunk.libleaddon.utils.addonMessage
 import net.kumajunk.libleaddon.utils.sendMessage
 import net.minecraft.network.chat.ClickEvent
@@ -29,13 +31,13 @@ import net.minecraft.network.chat.HoverEvent
  */
 val addonCommand = Commodore("libleaddon", "la") {
     runs {
-        schedule(0) { mc.setScreen(AddonGUI) }
+        schedule(0) { mc.setScreenAndShow(LibleAddon.clickGUI) }
     }
     
     // Subcommand to open Odin GUI (Odin features only)
     literal("od", "odin") {
         runs {
-            schedule(0) { mc.setScreen(OdinGUI) }
+            schedule(0) { mc.setScreenAndShow(OdinMod.clickGUI) }
         }
     }
 }
@@ -72,10 +74,10 @@ val profileViewerCommand: Commodore = Commodore("lapv") {
  * ダンジョン統計を取得して表示する
  * @param result プレイヤー情報の取得結果
  */
-fun fetchCataStats(result: Result<HypixelData.PlayerInfo>, isPF: Boolean = false) {
+suspend fun fetchCataStats(result: Result<HypixelData.PlayerInfo>, isPF: Boolean = false) {
     result.fold(
         onSuccess = { playerInfo ->
-            playerInfo.memberData?.let { displayCataStats(playerInfo.name, it, isPF) }
+            playerInfo.memberData?.let { displayCataStats(playerInfo.name, it, ProfileExtras.fetch(playerInfo.uuid).getOrNull(), isPF) }
                 ?: addonMessage("§c§6${playerInfo.name}§cのプロファイルが見つかりませんでした！")
         },
         onFailure = { addonMessage("§c統計の取得に失敗しました: ${it.message}") }
@@ -86,8 +88,9 @@ fun fetchCataStats(result: Result<HypixelData.PlayerInfo>, isPF: Boolean = false
  * ダンジョン統計をチャットに表示
  * @param name プレイヤー名
  * @param member メンバーデータ
+ * @param extras Odinが公開していないデータ（取得できなければnull）
  */
-private fun displayCataStats(name: String, member: HypixelData.MemberData, isPF: Boolean = false) {
+private fun displayCataStats(name: String, member: HypixelData.MemberData, extras: ProfileExtras.Member?, isPF: Boolean = false) {
     val dungeons = member.dungeons
     val cata = dungeons.dungeonTypes.catacombs
     val mm = dungeons.dungeonTypes.mastermode
@@ -106,7 +109,7 @@ private fun displayCataStats(name: String, member: HypixelData.MemberData, isPF:
     val classAverage = (archerLevel + berserkLevel + mageLevel + tankLevel + healerLevel) / 5.0
     
     // 選択中のクラス
-    val selectedClass = dungeons.selectedClass?.replaceFirstChar { it.uppercase() } ?: "Unknown"
+    val selectedClass = extras?.dungeons?.selectedClass?.replaceFirstChar { it.uppercase() } ?: "Unknown"
     
     // シークレット情報
     val secrets = dungeons.secrets
@@ -115,7 +118,7 @@ private fun displayCataStats(name: String, member: HypixelData.MemberData, isPF:
     
     // Magical Power
     val magicalPower = member.assumedMagicalPower
-    val tunings = member.tunings
+    val tunings = member.currentTunings.map { (stat, value) -> "${stat.replace("_", " ").capitalizeWords()}§7: $value" }
 
     // 区切り線
     val divider = "§f§m-----------------------------------------------------§r"
@@ -126,7 +129,7 @@ private fun displayCataStats(name: String, member: HypixelData.MemberData, isPF:
     sendMessage(" ")
     
     // Magical Power（ホバーでTunings表示）
-    val mpMessage = Component.literal("§fMagical Power: §b${formatNumber(magicalPower.toString())}")
+    val mpMessage = Component.literal("§fMagical Power: §b${magicalPower?.let { formatNumber(it.toString()) } ?: "Unknown"}")
         .withStyle { it.withHoverEvent(HoverEvent.ShowText(
             Component.literal("§bTunings").apply {
                 tunings.forEach { tuning ->
@@ -163,7 +166,7 @@ private fun displayCataStats(name: String, member: HypixelData.MemberData, isPF:
     sendMessage(" ")
     
     // アーマー情報（アイコン+ホバーでlore表示）
-    val armorPieces = getArmorPieces(member)
+    val armorPieces = getArmorPieces(extras)
     if (armorPieces.isNotEmpty()) {
         sendMessage(buildArmorLine(armorPieces))
     }
@@ -202,9 +205,9 @@ private fun buildFloorHover(dungeonType: HypixelData.DungeonTypeData, title: Str
 /**
  * アーマー情報を取得
  */
-private data class ArmorPiece(val slot: String, val itemStack: HypixelData.ItemData?)
+private data class ArmorPiece(val slot: String, val itemStack: ProfileExtras.Item?)
 
-private fun getArmorPieces(member: HypixelData.MemberData) = member.inventory?.invArmor?.itemStacks
+private fun getArmorPieces(extras: ProfileExtras.Member?) = extras?.inventory?.armor?.items()
     ?.takeIf { it.size >= 4 }
     ?.let { listOfNotNull(
         it[3]?.let { stack -> ArmorPiece("⛑", stack) },        // ヘルメット

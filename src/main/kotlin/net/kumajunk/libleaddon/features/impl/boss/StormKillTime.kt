@@ -16,11 +16,10 @@ object StormKillTime : Module(
     name = "Storm Kill Time(LA)",
     description = "test"
 ) {
-    val methodList = listOf("type1", "type2")
+    private enum class Format { TYPE1, TYPE2 }
     private val displayFormat by SelectorSetting(
         name = "Display format",
-        default = "type1",
-        options = methodList,
+        default = Format.TYPE1,
         desc = "Choose the counting format for displaying kill times."
     )
 
@@ -42,13 +41,13 @@ object StormKillTime : Module(
         // Crushパターン検出でタイマー開始
         on<MessageEvent.Chat> {
             val msg = message.noControlCodes
-            if (methodList[displayFormat] == "type1") {
+            if (displayFormat == Format.TYPE1) {
                 if (crushPattern.matches(msg)) {
                     crushTime.add(System.currentTimeMillis())
                 }
                 if (msg.contains("Storm is enraged")) {
                     val enragedTime = System.currentTimeMillis()
-                    val crushTime = crushTime.last()
+                    val crushTime = crushTime.lastOrNull() ?: return@on
                     val totalTime = enragedTime - crushTime
                     totalTimes.add(totalTime)
                     addonMessage("§fStorm enraged in §b${(totalTime / 1000.0).toFixed(3)}s§f!")
@@ -58,15 +57,15 @@ object StormKillTime : Module(
                 }
                 if (msg.contains("I should have known that I stood no chance")) {
                     val killTime = System.currentTimeMillis()
-                    val crushTime = crushTime.last()
+                    val crushTime = crushTime.lastOrNull() ?: return@on
                     val totalTime = killTime - crushTime
                     totalTimes.add(totalTime)
-                    addonMessage("§fStorm killed in §b${(totalTime / 1000.0).toFixed(3)}s§f! Took §b${((totalTimes[0] + totalTimes[1]) / 1000.0).toFixed(3)}s §ftotal.")
+                    addonMessage("§fStorm killed in §b${(totalTime / 1000.0).toFixed(3)}s§f! Took §b${(totalTimes.sum() / 1000.0).toFixed(3)}s §ftotal.")
                     if (announceInParty) {
-                        sendCommand("pc Storm killed in ${(totalTime / 1000.0).toFixed(3)}s! Took ${((totalTimes[0] + totalTimes[1]) / 1000.0).toFixed(3)}s total.")
+                        sendCommand("pc Storm killed in ${(totalTime / 1000.0).toFixed(3)}s! Took ${(totalTimes.sum() / 1000.0).toFixed(3)}s total.")
                     }
                 }
-            } else if (methodList[displayFormat] == "type2") {
+            } else {
                 if (msg.contains("[BOSS] Storm: Pathetic Maxor, just like expected.")) {
                     stormStartTime = System.currentTimeMillis()
                 }
@@ -91,8 +90,8 @@ object StormKillTime : Module(
             }
         }
 
-        // ワールドアンロード時にリセット
-        on<LevelEvent.Unload> {
+        // ワールドロード時にリセット
+        on<LevelEvent.Load> {
             crushTime.clear()
             totalTimes.clear()
             stormStartTime = 0L

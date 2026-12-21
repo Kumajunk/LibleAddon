@@ -35,8 +35,8 @@ object CoreTime : Module(
     private val goldorFinishPattern = Regex("^\\[BOSS] Goldor: You have done it, you destroyed the factory.*$")
 
     init {
-        // ワールドアンロード時にリセット
-        on<LevelEvent.Unload> { reset() }
+        // ワールドロード時にリセット
+        on<LevelEvent.Load> { reset() }
 
         // Core開放メッセージ検出
         on<MessageEvent.Chat> {

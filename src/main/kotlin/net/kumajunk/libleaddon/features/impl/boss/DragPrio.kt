@@ -1,6 +1,6 @@
 package net.kumajunk.libleaddon.features.impl.boss
 
-import com.odtheking.odin.clickgui.settings.Setting.Companion.withDependency
+import com.odtheking.odin.clickgui.settings.RenderableSetting.Companion.withDependency
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.DropdownSetting
 import com.odtheking.odin.clickgui.settings.impl.NumberSetting
@@ -14,6 +14,7 @@ import com.odtheking.odin.events.core.onReceive
 import com.odtheking.odin.features.Module
 import com.odtheking.odin.utils.Colors
 import com.odtheking.odin.utils.noControlCodes
+import com.odtheking.odin.utils.render.text
 import com.odtheking.odin.utils.render.textDim
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
 import com.odtheking.odin.utils.skyblock.dungeon.M7Phases
@@ -34,29 +35,26 @@ object DragPrio : Module(
     name = "DragPrio(LA)",
     description = "Displays the priority of dragons in Master Mode Floor 7."
 ){
-    private val hud by HUD("Dragon Timer HUD", "Displays the dragon timer in the HUD.") { example ->
-        if (example) textDim("§54.5", 0, 0, Colors.WHITE)
-        else {
-            priorityDragon?.let { dragon ->
-                if (dragon.timeToSpawn <= 0) return@HUD 0 to 0
-                textDim("§${dragon.colorCode}${getDragonTimer(dragon.timeToSpawn)}", 0, 0, Colors.WHITE)
-            } ?: (0 to 0)
+    private val hud by HUD("Dragon Timer HUD", "Displays the dragon timer in the HUD.", example = { textDim("§54.5", 0, 0, Colors.WHITE) }) {
+        priorityDragon?.let { dragon ->
+            if (dragon.timeToSpawn > 0) text("§${dragon.colorCode}${getDragonTimer(dragon.timeToSpawn)}", 0, 0, Colors.WHITE)
         }
     }
     val dragonTitle by BooleanSetting("Dragon Title", true, desc = "Displays a title for spawning dragons.")
 
 
-    private val dragonPriorityDropDown by DropdownSetting("Dragon Priority Dropdown")
+    private val dragonPriorityDropDown by DropdownSetting("Dragon Priority Dropdown", desc = "")
     val dragonPriorityToggle by BooleanSetting("Dragon Priority", true, desc = "Displays the priority of dragons spawning.").withDependency { dragonPriorityDropDown }
-    val normalPower by NumberSetting("Normal Power", 0, 0, 32, desc = "Power needed to split.").withDependency { dragonPriorityToggle && dragonPriorityDropDown }
-    val easyPower by NumberSetting("Easy Power", 0, 0, 32, desc = "Power needed when its Purple and another dragon.").withDependency { dragonPriorityToggle && dragonPriorityDropDown }
-    val soloDebuff by SelectorSetting("Purple Solo Debuff", "Tank", arrayListOf("Tank", "Healer"), desc = "The class that solo debuffs purple, the other class helps b/m.").withDependency { dragonPriorityToggle && dragonPriorityDropDown }
+    val normalPower by NumberSetting("Normal Power", 0, 0..32, desc = "Power needed to split.").withDependency { dragonPriorityToggle && dragonPriorityDropDown }
+    val easyPower by NumberSetting("Easy Power", 0, 0..32, desc = "Power needed when its Purple and another dragon.").withDependency { dragonPriorityToggle && dragonPriorityDropDown }
+    val soloDebuff by SelectorSetting("Purple Solo Debuff", SoloDebuff.TANK, desc = "The class that solo debuffs purple, the other class helps b/m.").withDependency { dragonPriorityToggle && dragonPriorityDropDown }
     val soloDebuffOnAll by BooleanSetting("Solo Debuff on All Splits", false, desc = "Same as Purple Solo Debuff but for all dragons (A will only have 1 debuff).").withDependency { dragonPriorityToggle && dragonPriorityDropDown }
     val paulBuff by BooleanSetting("Paul Buff", false, desc = "Multiplies the power in your run by 1.25.").withDependency { dragonPriorityToggle && dragonPriorityDropDown }
 
     val witherKingRegex = Regex("^\\[BOSS] Wither King: (Oh, this one hurts!|I have more of those\\.|My soul is disposable\\.)$")
     var priorityDragon: WitherDragonsEnum? = null
-    var currentTick = 0L
+
+    enum class SoloDebuff { TANK, HEALER }
 
     init {
         onReceive<ClientboundLevelParticlesPacket> {
@@ -94,7 +92,6 @@ object DragPrio : Module(
                 if (it.timeToSpawn > 0) it.timeToSpawn--
                 else if (it.state == WitherDragonState.SPAWNING) it.setAlive(null)
             }
-            currentTick++
         }
 
         on<LevelEvent.Load> {

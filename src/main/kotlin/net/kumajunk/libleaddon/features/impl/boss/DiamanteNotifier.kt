@@ -10,6 +10,7 @@ import com.odtheking.odin.features.Module
 import com.odtheking.odin.utils.Color
 import com.odtheking.odin.utils.handlers.schedule
 import com.odtheking.odin.utils.noControlCodes
+import com.odtheking.odin.utils.render.text
 import com.odtheking.odin.utils.render.textDim
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.monster.Giant
@@ -26,8 +27,7 @@ object DiamanteNotifier : Module(
     private val displayTime by NumberSetting(
         name = "Display Time",
         default = 3.0,
-        min = 1.0,
-        max = 10.0,
+        range = 1.0..10.0,
         increment = 0.5,
         desc = "Duration to display the notification."
     )
@@ -38,14 +38,8 @@ object DiamanteNotifier : Module(
     )
 
     // HUD
-    private val hud by HUD("Diamante Notification", desc = "Displays detection message.", toggleable = false) { example ->
-        if (example) {
-            textDim("Diamante Giant Detected!", 0, 0, color)
-        } else if (currentMessage != null) {
-            textDim(currentMessage!!, 0, 0, color)
-        } else {
-            0 to 0
-        }
+    private val hud by HUD("Diamante Notification", desc = "Displays detection message.", toggleable = false, example = { textDim("Diamante Giant Detected!", 0, 0, color) }) {
+        currentMessage?.let { text(it, 0, 0, color) }
     }
 
     // 状態管理
@@ -62,8 +56,8 @@ object DiamanteNotifier : Module(
             }
         }
 
-        // ワールドアンロード時にリセット
-        on<LevelEvent.Unload> {
+        // ワールドロード時にリセット
+        on<LevelEvent.Load> {
             isBloodOpen = false
             currentMessage = null
         }

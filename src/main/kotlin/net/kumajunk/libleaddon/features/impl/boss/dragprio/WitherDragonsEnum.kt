@@ -1,7 +1,7 @@
 package net.kumajunk.libleaddon.features.impl.boss.dragprio
 
 import net.kumajunk.libleaddon.features.impl.boss.DragPrio.priorityDragon
-import net.kumajunk.libleaddon.features.impl.boss.DragPrio.currentTick
+import com.odtheking.odin.utils.handlers.ServerTick
 import net.kumajunk.libleaddon.features.impl.boss.dragprio.DragonCheck.lastDragonDeath
 import com.odtheking.odin.utils.Color
 import com.odtheking.odin.utils.Colors
@@ -44,7 +44,7 @@ enum class WitherDragonsEnum(
         state = WitherDragonState.ALIVE
 
         timesSpawned++
-        spawnedTime = currentTick
+        spawnedTime = ServerTick.now
         isSprayed = false
     }
 
@@ -94,7 +94,9 @@ fun handleSpawnPacket(particle: ClientboundLevelParticlesPacket) {
         particle.xDist != 2f ||
         particle.yDist != 3f ||
         particle.zDist != 2f ||
-        particle.maxSpeed != 0f ||
+        particle.xMaxSpeed != 0f ||
+        particle.yMaxSpeed != 0f ||
+        particle.zMaxSpeed != 0f ||
         particle.x % 1 != 0.0 ||
         particle.z % 1 != 0.0
     ) return

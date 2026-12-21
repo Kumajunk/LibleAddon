@@ -1,6 +1,6 @@
 package net.kumajunk.libleaddon.features.impl.skyblock
 
-import com.odtheking.odin.clickgui.settings.Setting.Companion.withDependency
+import com.odtheking.odin.clickgui.settings.RenderableSetting.Companion.withDependency
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.NumberSetting
 import com.odtheking.odin.events.MessageEvent
@@ -35,8 +35,7 @@ object AutoRefill : Module(
     private var pearlThreshold = +NumberSetting(
         name = "Pearl Threshold",
         default = 8,
-        min = 1,
-        max = 16,
+        range = 1..16,
         desc = "The amount of pearls you need to have to trigger a refill"
     ).withDependency { isPearlRefill.value }
 
@@ -49,8 +48,7 @@ object AutoRefill : Module(
     private var superboomThreshold = +NumberSetting(
         name = "Superboom Threshold",
         default = 32,
-        min = 1,
-        max = 64,
+        range = 1..64,
         desc = "The amount of superboom TNT you need to have to trigger a refill"
     ).withDependency { isSuperboomRefill.value }
 
@@ -60,7 +58,14 @@ object AutoRefill : Module(
     private var pearlLastRefillTime = 0L
     private var superboomLastRefillTime = 0L
 
+    // 直前に補充した時の所持数。そこから変わっていなければサックが空とみなし、再試行の間隔を延ばす
+    private var pearlLastCount = -1
+    private var superboomLastCount = -1
+
     private const val REFILL_COOLDOWN = 5000L
+    private const val EMPTY_SACK_COOLDOWN = 60000L
+
+    private fun cooldown(count: Int, lastCount: Int) = if (count == lastCount) EMPTY_SACK_COOLDOWN else REFILL_COOLDOWN
 
     init {
         on<TickEvent.End> {
@@ -68,7 +73,7 @@ object AutoRefill : Module(
 
             if (tick % 10 != 0) return@on
             if (!LocationUtils.isInSkyblock || LocationUtils.currentArea == Island.Rift) return@on
-            if (mc.screen != null) return@on
+            if (mc.gui.screen() != null) return@on
 
             checkHaunt()
 
@@ -79,17 +84,20 @@ object AutoRefill : Module(
                     it.itemId == "ENDER_PEARL"
                 }?.count ?: 0
 
+                if (pearlCount >= pearlThreshold.value) pearlLastCount = -1
+
                 if (pearlCount != 0 || isZeroRefill.value) {
                     val now = System.currentTimeMillis()
 
                     if (
                         pearlCount < pearlThreshold.value &&
-                        now - pearlLastRefillTime >= REFILL_COOLDOWN
+                        now - pearlLastRefillTime >= cooldown(pearlCount, pearlLastCount)
                     ) {
                         sendCommand("gfs ender_pearl ${16 - pearlCount}")
                         addonMessage("§aAuto Refilled Ender Pearls!")
 
                         pearlLastRefillTime = now
+                        pearlLastCount = pearlCount
                         return@on
                     }
                 }
@@ -100,17 +108,20 @@ object AutoRefill : Module(
                     it.itemId == "SUPERBOOM_TNT"
                 }?.count ?: 0
 
+                if (superboomCount >= superboomThreshold.value) superboomLastCount = -1
+
                 if (superboomCount != 0 || isZeroRefill.value) {
                     val now = System.currentTimeMillis()
 
                     if (
                         superboomCount < superboomThreshold.value &&
-                        now - superboomLastRefillTime >= REFILL_COOLDOWN
+                        now - superboomLastRefillTime >= cooldown(superboomCount, superboomLastCount)
                     ) {
                         sendCommand("gfs superboom_tnt ${64 - superboomCount}")
                         addonMessage("§aAuto Refilled Superboom TNT!")
 
                         superboomLastRefillTime = now
+                        superboomLastCount = superboomCount
                         return@on
                     }
                 }

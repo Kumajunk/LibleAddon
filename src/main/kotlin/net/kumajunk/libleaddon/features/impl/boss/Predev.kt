@@ -93,7 +93,7 @@ object Predev : Module(
             }
         }
 
-        on<LevelEvent.Unload> {
+        on<LevelEvent.Load> {
             predevSuccess = false
             isPredev = false
             startTime = 0

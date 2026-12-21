@@ -13,6 +13,7 @@ import com.odtheking.odin.utils.Colors
 import com.odtheking.odin.utils.createSoundSettings
 import com.odtheking.odin.utils.noControlCodes
 import com.odtheking.odin.utils.playSoundSettings
+import com.odtheking.odin.utils.render.text
 import com.odtheking.odin.utils.render.textDim
 import com.odtheking.odin.utils.sendCommand
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
@@ -29,8 +30,7 @@ object CryptReminder : Module(
     private val reminderTime by NumberSetting(
         name = "Reminder Time",
         default = 60,
-        min = 10,
-        max = 180,
+        range = 10..180,
         increment = 5,
         desc = "Time in seconds to remind about crypts (default: 360s = 6min)",
         unit = "seconds"
@@ -44,20 +44,15 @@ object CryptReminder : Module(
 
     private val displayTime by NumberSetting(
         name = "Display Time",
-        default = 3,
-        min = 1,
-        max = 8,
+        default = 3.0,
+        range = 1.0..8.0,
         increment = 0.5,
         desc = "How long to display the reminder",
         unit = "seconds"
     )
 
-    private val hud by HUD(name, desc = "Displays crypt reminder on HUD.", false) {
-        if (it) {
-            return@HUD textDim("We need 5 more crypts!", 0, 0, color)
-        }
-        if (!drawHUD) return@HUD 0 to 0
-        textDim("We need ${5 - DungeonUtils.cryptCount} more crypts!", 0, 0, color)
+    private val hud by HUD(name, desc = "Displays crypt reminder on HUD.", false, example = { textDim("We need 5 more crypts!", 0, 0, color) }) {
+        if (drawHUD) text("We need ${5 - DungeonUtils.cryptCount} more crypts!", 0, 0, color)
     }
 
     private val color by ColorSetting(
@@ -66,7 +61,7 @@ object CryptReminder : Module(
         desc = "Color of the crypt reminder on the HUD."
     )
 
-    private val soundDropDown by DropdownSetting("Sound")
+    private val soundDropDown by DropdownSetting("Sound", desc = "")
     private val soundSettings = createSoundSettings("Notification Sound Setting", "entity.experience_orb.pickup") { soundDropDown }
 
     // 状態管理
@@ -136,8 +131,8 @@ object CryptReminder : Module(
             isReminded = true
         }
 
-        // ワールドアンロード時にリセット
-        on<LevelEvent.Unload> {
+        // ワールドロード時にリセット
+        on<LevelEvent.Load> {
             isSearch = false
             hideTitle = false
             isReminded = false

@@ -4,11 +4,13 @@ import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.ColorSetting
 import com.odtheking.odin.events.MessageEvent
 import com.odtheking.odin.events.LevelEvent
+import com.odtheking.odin.events.TickEvent
 import com.odtheking.odin.events.core.on
 import com.odtheking.odin.features.Module
 import com.odtheking.odin.utils.Color
 import com.odtheking.odin.utils.alert
 import com.odtheking.odin.utils.noControlCodes
+import com.odtheking.odin.utils.render.text
 import com.odtheking.odin.utils.render.textDim
 
 /**
@@ -35,41 +37,14 @@ object CrystalNotifier : Module(
     private var isP1 = false
 
     private var hasCrystal = false
-        set(value) {
-            if (field && !value && notifyPlaced) {
-                alert("§aPlaced!", true)
-            }
-            field = value
-        }
 
     // チャットパターン
     private val maxorPattern = Regex("""^\[BOSS] Maxor: (.+)$""")
     private val stormPattern = Regex("""^\[BOSS] Storm: (.+)$""")
 
     // HUD設定
-    private val notifyHud by HUD("Crystal Notifier", desc = "Displays 'Place Crystal!' notification.", toggleable = false) { example ->
-        if (example) {
-            // プレビュー表示
-            textDim("Place Crystal!", 0, 0, notifyColor)
-        } else if (!isP1) {
-            0 to 0
-        } else {
-            // P1フェーズ中のみチェック
-            val player = mc.player ?: return@HUD 0 to 0
-            val inventory = player.inventory
-
-            // スロット8（ホットバー右端）のアイテムをチェック
-            val item = inventory.getItem(8)
-            val itemName = item.hoverName.string.noControlCodes
-
-            if (itemName.contains("Energy Crystal")) {
-                hasCrystal = true
-                textDim("Place Crystal!", 0, 0, notifyColor)
-            } else {
-                hasCrystal = false
-                0 to 0
-            }
-        }
+    private val notifyHud by HUD("Crystal Notifier", desc = "Displays 'Place Crystal!' notification.", toggleable = false, example = { textDim("Place Crystal!", 0, 0, notifyColor) }) {
+        if (isP1 && hasCrystal) text("Place Crystal!", 0, 0, notifyColor)
     }
 
     init {
@@ -82,12 +57,23 @@ object CrystalNotifier : Module(
             // Stormのセリフ検知でP1終了
             if (stormPattern.matches(msg)) {
                 isP1 = false
+                hasCrystal = false
             }
         }
 
-        // ワールドアンロード時にリセット
-        on<LevelEvent.Unload> {
+        // スロット8（ホットバー右端）のアイテムをチェック
+        on<TickEvent.End> {
+            if (!isP1) return@on
+            val item = mc.player?.inventory?.getItem(8) ?: return@on
+            val holding = item.hoverName.string.noControlCodes.contains("Energy Crystal")
+            if (hasCrystal && !holding && notifyPlaced) alert("§aPlaced!", true)
+            hasCrystal = holding
+        }
+
+        // ワールドロード時にリセット
+        on<LevelEvent.Load> {
             isP1 = false
+            hasCrystal = false
         }
     }
 }

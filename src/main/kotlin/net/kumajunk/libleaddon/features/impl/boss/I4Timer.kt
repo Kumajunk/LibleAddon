@@ -1,5 +1,6 @@
 package net.kumajunk.libleaddon.features.impl.boss
 
+import com.odtheking.odin.events.LevelEvent
 import com.odtheking.odin.events.MessageEvent
 import com.odtheking.odin.events.core.on
 import com.odtheking.odin.features.Module
@@ -21,6 +22,8 @@ object I4Timer : Module(
     private val devicePattern = Regex("(\\w{1,16}) (activated|completed) a (lever|device|terminal)! \\((\\d)/([78])\\)")
 
     init {
+        on<LevelEvent.Load> { i4Start = 0L }
+
         on<MessageEvent.Chat> {
             val message = message.noControlCodes
 

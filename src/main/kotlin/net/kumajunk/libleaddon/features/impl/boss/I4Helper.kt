@@ -4,7 +4,7 @@ import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.ColorSetting
 import com.odtheking.odin.events.BlockUpdateEvent
 import com.odtheking.odin.events.MessageEvent
-import com.odtheking.odin.events.RenderEvent
+import com.odtheking.odin.events.RenderExtractEvent
 import com.odtheking.odin.events.LevelEvent
 import com.odtheking.odin.events.core.on
 import com.odtheking.odin.events.core.onReceive
@@ -19,6 +19,7 @@ import com.odtheking.odin.utils.skyblock.dungeon.M7Phases
 import net.kumajunk.libleaddon.utils.addonMessage
 import net.minecraft.core.BlockPos
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket
+import net.minecraft.world.item.DyeColor
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.phys.AABB
 
@@ -49,13 +50,13 @@ object I4Helper : Module(
             if (index == -1) return@on
 
             when (updated.block) {
-                Blocks.BLUE_TERRACOTTA -> highlighted[index] = 1
+                Blocks.DYED_TERRACOTTA.pick(DyeColor.BLUE) -> highlighted[index] = 1
                 Blocks.EMERALD_BLOCK -> highlighted[index] = 2
                 else -> highlighted[index] = 0
             }
         }
 
-        on<RenderEvent.Extract> {
+        on<RenderExtractEvent> {
             if (!isInPosition || DungeonUtils.getF7Phase() != M7Phases.P3) return@on
 
             devicePositions.forEachIndexed { index, pos ->

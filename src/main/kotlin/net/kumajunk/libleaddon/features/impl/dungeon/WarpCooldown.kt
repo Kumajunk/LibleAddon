@@ -8,6 +8,7 @@ import com.odtheking.odin.events.core.onReceive
 import com.odtheking.odin.features.Module
 import com.odtheking.odin.utils.Colors
 import com.odtheking.odin.utils.noControlCodes
+import com.odtheking.odin.utils.render.text
 import com.odtheking.odin.utils.render.textDim
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket
 
@@ -25,25 +26,16 @@ object WarpCooldown : Module(
      * テキストのカラーコード（0-9, a-f）
      * 例: "f" = 白, "b" = 水色, "a" = 緑
      */
-    private val textColorCode by StringSetting("Text Color Code", "b", desc = "Color code for 'Warp Cooldown:' text (0-9, a-f)")
-    private val numberColorCode by StringSetting("Number Color Code", "f", desc = "Color code for the countdown number (0-9, a-f)")
+    private val textColorCode by StringSetting("Text Color Code", "b", desc = "Color code for 'Warp Cooldown:' text (0-9, a-f)", placeholder = "0-f")
+    private val numberColorCode by StringSetting("Number Color Code", "f", desc = "Color code for the countdown number (0-9, a-f)", placeholder = "0-f")
 
     // ====== HUD ======
-    private val timerHud by HUD("Warp Cooldown", desc = "Displays warp cooldown timer.", toggleable = false) { example ->
-        val textColor = "§${textColorCode.take(1)}"
-        val numColor = "§${numberColorCode.take(1)}"
-        if (example) {
-            // プレビュー表示
-            textDim("${textColor}Warp Cooldown: ${numColor}30.00s", 0, 0, Colors.WHITE)
-        } else if (!isCountdownActive) {
-            0 to 0
-        } else {
-            // 実際のタイマー表示
-            val remaining = getSecondsLeft()
-            val text = "${textColor}Warp Cooldown: ${numColor}${String.format("%.2f", remaining)}s"
-            textDim(text, 0, 0, Colors.WHITE)
-        }
+    private val timerHud by HUD("Warp Cooldown", desc = "Displays warp cooldown timer.", toggleable = false, example = { textDim(cooldownText(30.0), 0, 0, Colors.WHITE) }) {
+        if (isCountdownActive) text(cooldownText(getSecondsLeft()), 0, 0, Colors.WHITE)
     }
+
+    private fun cooldownText(seconds: Double) =
+        "§${textColorCode.take(1)}Warp Cooldown: §${numberColorCode.take(1)}${String.format("%.2f", seconds)}s"
 
     // ====== クールダウン定数 ======
     private const val COOLDOWN_SECONDS = 30.0
@@ -63,10 +55,10 @@ object WarpCooldown : Module(
     /**
      * ダンジョン入室メッセージの正規表現
      */
-    private val dungeonEntryRegex = Regex("^-*\\n\\[[^]]+] (\\w+) entered (?:MM )?\\w+ Catacombs, Floor (\\w+)!\\n-*$")
+    private val dungeonEntryRegex = Regex("^-*\\n(?:\\[[^]]+] )?(\\w+) entered (?:MM )?\\w+ Catacombs, Floor (\\w+)!\\n-*$")
 
     init {
-        // ワールドアンロード時にリセット
+        // 切断時のみリセット（入室メッセージはワープ前に届くため、Loadでは消さない）
         on<LevelEvent.Unload> { reset() }
 
         // チャットメッセージでダンジョン入室を検知

@@ -21,7 +21,7 @@ object AutoPotionBag : Module(
         on<TickEvent.End> {
             if (bagOpened) return@on
             
-            if (mc.screen != null) return@on
+            if (mc.gui.screen() != null) return@on
             
             if (!DungeonUtils.inDungeons) return@on
             

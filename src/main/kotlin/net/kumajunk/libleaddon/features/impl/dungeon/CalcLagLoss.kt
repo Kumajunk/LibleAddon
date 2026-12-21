@@ -32,7 +32,7 @@ object CalcLagLoss : Module(
                 return@onReceive
             }
 
-            val isMatched = regex.containsMatchIn(msg)
+            val isMatched = startTime != 0L && regex.matches(msg)
             if (isMatched) {
                 finishTime = System.currentTimeMillis()
                 val totalTime = finishTime - startTime

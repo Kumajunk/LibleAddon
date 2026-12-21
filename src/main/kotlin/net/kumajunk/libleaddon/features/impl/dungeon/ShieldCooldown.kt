@@ -6,6 +6,7 @@ import com.odtheking.odin.events.core.on
 import com.odtheking.odin.events.core.onReceive
 import com.odtheking.odin.features.Module
 import com.odtheking.odin.utils.Color
+import com.odtheking.odin.utils.render.text
 import com.odtheking.odin.utils.render.textDim
 import net.minecraft.network.protocol.game.ClientboundSoundPacket
 import net.minecraft.sounds.SoundEvents
@@ -16,14 +17,10 @@ object ShieldCooldown : Module(
 ){
     private val color by ColorSetting("Color", Color(85, 255, 255), false, desc = "Color of the timer text on HUD.")
 
-    private val hud by HUD("Shield Cooldown", desc = "Displays the cooldown of the Wither Shield ability.", toggleable = false) { example ->
-        if (example) {
-            textDim("5.00", 0, 0, color)
-        } else if (cooldown == 0) {
-            0 to 0
-        } else {
+    private val hud by HUD("Shield Cooldown", desc = "Displays the cooldown of the Wither Shield ability.", toggleable = false, example = { textDim("5.00", 0, 0, color) }) {
+        if (cooldown > 0) {
             val seconds = cooldown / 20.0
-            textDim(String.format("%.2f", seconds), 0, 0, color)
+            text(String.format("%.2f", seconds), 0, 0, color)
         }
     }
 

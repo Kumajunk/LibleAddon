@@ -9,21 +9,18 @@ import com.odtheking.odin.features.Module
 import com.odtheking.odin.utils.Colors
 import com.odtheking.odin.utils.network.hypixelapi.RequestUtils
 import com.odtheking.odin.utils.noControlCodes
+import com.odtheking.odin.utils.render.text
 import com.odtheking.odin.utils.render.textDim
 import kotlinx.coroutines.launch
+import net.kumajunk.libleaddon.utils.ProfileExtras
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket
 
 object Soulflow : Module(
     name = "Soulflow(LA)",
     description = "Display Soulflow counts"
 ) {
-    private val hud by HUD("Soulflow", desc = "Display Soulflow counts.", toggleable = false) { example ->
-        if (example) {
-            textDim("§3⸎ 160", 0, 0, Colors.WHITE)
-        } else if (soulflowCounts > 0L) {
-            textDim("§3⸎ $soulflowCounts", 0, 0, Colors.WHITE)
-        } else
-            0 to 0
+    private val hud by HUD("Soulflow", desc = "Display Soulflow counts.", toggleable = false, example = { textDim("§3⸎ 160", 0, 0, Colors.WHITE) }) {
+        if (soulflowCounts > 0L) text("§3⸎ $soulflowCounts", 0, 0, Colors.WHITE)
     }
 
     var soulflowCounts: Long = 0L
@@ -92,7 +89,7 @@ object Soulflow : Module(
     /**
      * Fetch soulflow count from Hypixel API
      */
-    private fun updateSoulflowFromAPI() {
+    fun updateSoulflowFromAPI() {
         if (isUpdating) return
         
         val name = mc.user.name.takeIf { !it.matches(Regex("Player\\d{2,3}")) } ?: return
@@ -100,18 +97,13 @@ object Soulflow : Module(
         isUpdating = true
         scope.launch {
             try {
-                RequestUtils.getProfile(name)
-                    .fold(
-                        onSuccess = { playerInfo ->
-                            playerInfo.memberData?.let { memberData ->
-                                soulflowCounts = memberData.miscItemData.soulflow
-                                println("[LA] Updated soulflow count: $soulflowCounts")
-                            }
-                        },
-                        onFailure = { 
-                            println("[LA] Failed to update soulflow: ${it.message}")
-                        }
-                    )
+                val uuid = RequestUtils.getUuid(name).getOrThrow().id
+                ProfileExtras.fetch(uuid).getOrThrow()?.itemData?.let {
+                    soulflowCounts = it.soulflow
+                    println("[LA] Updated soulflow count: $soulflowCounts")
+                }
+            } catch (e: Exception) {
+                println("[LA] Failed to update soulflow: ${e.message}")
             } finally {
                 isUpdating = false
             }

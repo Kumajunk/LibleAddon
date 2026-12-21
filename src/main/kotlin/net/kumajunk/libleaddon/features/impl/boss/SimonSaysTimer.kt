@@ -32,8 +32,7 @@ object SimonSaysTimer : Module(
     private val detectClassIndex by NumberSetting(
         name = "Detect Class",
         default = 0,
-        min = 0,
-        max = 4,
+        range = 0..4,
         increment = 1,
         desc = "0: Healer, 1: Berserk, 2: Archer, 3: Mage, 4: Tank"
     )
@@ -94,8 +93,8 @@ object SimonSaysTimer : Module(
             simonSaysStartTime = null
         }
 
-        // ワールドアンロード時にリセット
-        on<LevelEvent.Unload> {
+        // ワールドロード時にリセット
+        on<LevelEvent.Load> {
             simonSaysStartTime = null
         }
     }

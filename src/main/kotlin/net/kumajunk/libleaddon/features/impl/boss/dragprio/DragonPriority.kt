@@ -5,6 +5,7 @@ import com.odtheking.odin.utils.modMessage
 import com.odtheking.odin.utils.skyblock.dungeon.Blessing
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonClass
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
+import net.kumajunk.libleaddon.features.impl.boss.DragPrio.SoloDebuff
 import net.kumajunk.libleaddon.features.impl.boss.DragPrio.dragonPriorityToggle
 import net.kumajunk.libleaddon.features.impl.boss.DragPrio.easyPower
 import net.kumajunk.libleaddon.features.impl.boss.DragPrio.normalPower
@@ -36,7 +37,7 @@ object DragonPriority {
         spawningDragons.sortBy { priorityList.indexOf(it) }
 
         if (totalPower >= easyPower) {
-            if (soloDebuff == 1 && playerClass == DungeonClass.TANK && (spawningDragons.any { it == WitherDragonsEnum.Purple } || soloDebuffOnAll))
+            if (soloDebuff == SoloDebuff.HEALER && playerClass == DungeonClass.TANK && (spawningDragons.any { it == WitherDragonsEnum.Purple } || soloDebuffOnAll))
                 spawningDragons.sortByDescending { priorityList.indexOf(it) }
             else if (playerClass == DungeonClass.HEALER && (spawningDragons.any { it == WitherDragonsEnum.Purple } || soloDebuffOnAll))
                 spawningDragons.sortByDescending { priorityList.indexOf(it) }

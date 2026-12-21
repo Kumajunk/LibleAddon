@@ -3,11 +3,13 @@ package net.kumajunk.libleaddon.features.impl.dungeon
 import com.odtheking.odin.clickgui.settings.impl.BooleanSetting
 import com.odtheking.odin.clickgui.settings.impl.ColorSetting
 import com.odtheking.odin.clickgui.settings.impl.DropdownSetting
+import com.odtheking.odin.events.LevelEvent
 import com.odtheking.odin.events.MessageEvent
 import com.odtheking.odin.events.core.on
 import com.odtheking.odin.features.Module
 import com.odtheking.odin.utils.*
 import com.odtheking.odin.utils.handlers.schedule
+import com.odtheking.odin.utils.render.text
 import com.odtheking.odin.utils.render.textDim
 import com.odtheking.odin.utils.skyblock.dungeon.DungeonUtils
 import net.kumajunk.libleaddon.utils.ScoreboardUtils.getDungeonPlayerClasses
@@ -27,11 +29,10 @@ object ClassDupeNotifier : Module(
         default = true,
         desc = "Sends a message to party chat if someone fails to warp."
     )
-    private val soundDropdown by DropdownSetting("Sound Setting Dropdown")
+    private val soundDropdown by DropdownSetting("Sound Setting Dropdown", desc = "")
     private val soundSettings = createSoundSettings("Notification Sound", "block.note_block.pling") { soundDropdown }
-    private val hud by HUD(name, desc = "Displays duplicate classes Announcement on HUD.", false) {
-        if (!it && !drawHUD) return@HUD 0 to 0
-        textDim("DUPLICATE CLASS DETECTED", 0, 0, color)
+    private val hud by HUD(name, desc = "Displays duplicate classes Announcement on HUD.", false, example = { textDim("DUPLICATE CLASS DETECTED", 0, 0, color) }) {
+        if (drawHUD) text("DUPLICATE CLASS DETECTED", 0, 0, color)
     }
     private val color by ColorSetting(
         name = "HUD Color",
@@ -40,6 +41,7 @@ object ClassDupeNotifier : Module(
     )
 
     var drawHUD = false
+    private var announcedDupes = ""
 
     private fun checkDupeClass() : List<String> {
         val clazzList = getDungeonPlayerClasses().values.map { it.className }
@@ -56,6 +58,8 @@ object ClassDupeNotifier : Module(
     }
 
     init {
+        on<LevelEvent.Load> { announcedDupes = "" }
+
         on<MessageEvent.Chat> {
             if (!DungeonUtils.inDungeons) return@on
             val msg = message.noControlCodes
@@ -65,11 +69,15 @@ object ClassDupeNotifier : Module(
                     drawHUD = true
                     playSoundSettings(soundSettings())
                     val dupeNames = classes.joinToString(", ")
-                    if (partyNotify) sendCommand("pc Duplicate class: $dupeNames")
+                    if (partyNotify && dupeNames != announcedDupes) {
+                        sendCommand("pc Duplicate class: $dupeNames")
+                        announcedDupes = dupeNames
+                    }
                     addonMessage("§cDuplicate classes detected: §b$dupeNames")
                     schedule(20) { drawHUD = false}
                     return@on
                 } else {
+                    announcedDupes = ""
                     addonMessage("§aNo duplicate classes found.")
                     return@on
                 }

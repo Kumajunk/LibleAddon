@@ -18,13 +18,12 @@ object LeapAnnounce : Module(
             if (!DungeonUtils.inDungeons) return@on
 
             leapedRegex.find(message)?.groupValues?.get(1)?.let {
-                cancel()
-
                 val playerClass = DungeonUtils.leapTeammates
                     .find { player -> player.name == it }
                     ?.clazz
                     ?: return@let
 
+                cancel()
                 sendCommand("pc Leaped to [${playerClass.name[0]}] $it!")
                 addonMessage("§aLeaped to [${playerClass.name[0]}] $it!")
             }

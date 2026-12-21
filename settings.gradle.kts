@@ -12,7 +12,7 @@ pluginManagement {
     val kotlinVersion = providers.gradleProperty("kotlin_version").get()
 
     plugins {
-        id("fabric-loom") version loomVersion
+        id("net.fabricmc.fabric-loom") version loomVersion
         kotlin("jvm") version kotlinVersion
     }
 }

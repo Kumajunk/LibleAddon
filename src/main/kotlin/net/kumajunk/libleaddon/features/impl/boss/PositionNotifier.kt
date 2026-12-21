@@ -49,14 +49,14 @@ object  PositionNotifier : Module(
 
     // 位置リスト
     private val positions: List<PositionData> = listOf(
-        // Phase 1 (Maxor) → P2到達通知
+        // P2到達通知
         PositionData(
             id = "AtP2",
             box = null,
             messageText = "At P2!",
-            // Phase 1 & Healer以外
+            // Phase 2 & Healer以外
             checkCondition = { phase, clazz, _ ->
-                phase == M7Phases.P1 && clazz != DungeonClass.HEALER
+                phase == M7Phases.P2 && clazz != DungeonClass.HEALER
             },
             // Y座標が164〜205の範囲
             checkPosition = { _, y, _, _ -> y < 205 && y > 164 }
@@ -234,8 +234,8 @@ object  PositionNotifier : Module(
             }
         }
 
-        // ワールドアンロード時にリセット
-        on<LevelEvent.Unload> {
+        // ワールドロード時にリセット
+        on<LevelEvent.Load> {
             reset()
         }
     }

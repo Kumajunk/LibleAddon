@@ -8,7 +8,7 @@ fun addonMessage(message: Any?, chatStyle: Style? = null) {
     val prefix = "§b[§fLA§b] §r"
     val text = Component.literal("$prefix$message")
     chatStyle?.let { text.setStyle(chatStyle) }
-    mc.execute { mc.gui.chat.addClientSystemMessage(text) }
+    mc.execute { mc.gui.hud.chat.addClientSystemMessage(text) }
 }
 
 /**
@@ -18,7 +18,7 @@ fun addonMessage(message: Any?, chatStyle: Style? = null) {
 fun addonMessage(component: Component) {
     val prefix = "§b[§fLA§b] §r"
     val text = Component.literal(prefix).append(component)
-    mc.schedule { mc.gui.chat.addClientSystemMessage(text) }
+    mc.schedule { mc.gui.hud.chat.addClientSystemMessage(text) }
 }
 
 /**
@@ -27,7 +27,7 @@ fun addonMessage(component: Component) {
  */
 fun sendMessage(message: Any) {
     val text = Component.literal("$message")
-    mc.execute { mc.gui.chat.addClientSystemMessage(text) }
+    mc.execute { mc.gui.hud.chat.addClientSystemMessage(text) }
 }
 
 /**
@@ -35,5 +35,5 @@ fun sendMessage(message: Any) {
  * ホバーイベント等のスタイルを保持したまま表示可能
  */
 fun sendMessage(component: Component) {
-    mc.execute { mc.gui.chat.addClientSystemMessage(component) }
+    mc.execute { mc.gui.hud.chat.addClientSystemMessage(component) }
 }
